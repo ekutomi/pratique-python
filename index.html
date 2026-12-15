@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratique Python</title>
+<meta name="claude:search" content="Plataforma de prática de programação em Python no navegador, no estilo HackerRank: escolha um exercício, escreva o código no editor, execute com sua própria entrada e envie para a correção automática por testes. Traz 83 exercícios para iniciantes sobre print, variáveis, f-strings, input e conversão, if/elif/else, listas e loops, com dicas, lembretes e soluções. Não precisa de login; o progresso fica salvo no navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--pan:light-dark(#fff,#1b1c1f);--pan2:light-dark(#f3f3f4,#222327);
+--ink:light-dark(#111214,#ececee);--mut:light-dark(#585c64,#9a9ea6);--line:light-dark(#d3d5d9,#2e3035);
+--acc:#ff4f00;--acci:light-dark(#b83800,#ff7a3d);--accb:light-dark(#fff0e8,#2d1d14);
+--top:light-dark(#111214,#0b0c0d);--topi:#e9eaec;
+--ok:light-dark(#0d7a4c,#3ecf8e);--okb:light-dark(#e2f3ea,#11261c);--bad:light-dark(#c42b1c,#ff6b5e);--badb:light-dark(#fbe8e6,#2c1715);
+--k:light-dark(#b83800,#ff8a4c);--s:light-dark(#1d5bbf,#8ab4ff);--nu:light-dark(#8a36b8,#d99cff);--cm:light-dark(#767b83,#7f858e);--bi:light-dark(#08788a,#5fd0de);
+--mono:'Geist Mono',ui-monospace,Consolas,'Courier New',monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,'Segoe UI',sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;padding:0 16px;font-weight:500;border:1px solid transparent;background:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code,pre,textarea.mono{font-family:var(--mono)}
+pre{overflow-x:auto;margin:0}
+.pri{background:var(--acc);color:#111;font-weight:600}
+.pri:hover:not(:disabled){background:#ff6a26}
+.sec{background:var(--ink);color:var(--pan)}
+.sec.stop{background:var(--bad);color:#fff}
+.ghost{border-color:var(--line);background:var(--pan)}
+.ghost:hover:not(:disabled){border-color:var(--mut)}
+.dang{border-color:var(--bad);color:var(--bad)}
+.mut{color:var(--mut)}
+.sm{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.app{display:grid;height:100%;grid-template-columns:272px minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "nav prob ide"}
+.top{grid-area:top;display:flex;align-items:center;gap:14px;padding:0 max(16px,env(safe-area-inset-left,0px));min-height:56px;background:var(--top);color:var(--topi)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;white-space:nowrap;flex:none}
+.pyl{margin:10px 0 0;font-size:14px}
+.logo svg{width:28px;height:28px;flex:none}
+#bmenu{display:none;padding:0 10px;color:var(--topi)}
+#bmenu svg{width:22px;height:22px}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.trk{width:clamp(60px,12vw,160px);height:6px;border-radius:3px;background:#33353a;overflow:hidden}
+.trk i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.st{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #33353a;color:var(--topi);font-size:13px;font-weight:500;white-space:nowrap}
+.st i{width:8px;height:8px;border-radius:50%;background:#ff8a4c;flex:none}
+.st.ok i{background:#3ecf8e}.st.fail i{background:#ff6b5e}.st.fail{border-color:#ff6b5e;cursor:pointer}
+.st:disabled{opacity:1;cursor:default}
+
+.nav{grid-area:nav;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);padding:12px 10px 24px;position:relative}
+.nh input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--pan);padding:0 12px;font-size:16px}
+.mg{margin-top:14px}
+.mg h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 6px 4px;font-size:14px;font-weight:600}
+.mg small{font-size:13px;color:var(--mut);font-weight:500}
+.mg ol{list-style:none;margin:0;padding:0}
+.it{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.25}
+.it:hover{background:light-dark(#dfe0e3,#1e1f23)}
+.it.cur{background:var(--pan);box-shadow:0 0 0 1px var(--line)}
+.it .tt{flex:1}
+.it em{font-style:normal;font-size:12.5px;color:var(--mut)}
+.ck{width:18px;height:18px;border-radius:50%;border:2px solid light-dark(#b9bcc2,#44474d);flex:none;position:relative}
+.ok .ck{background:var(--ok);border-color:var(--ok)}
+.ok .ck::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.try .ck{border-color:var(--acc)}
+.bad .ck{background:var(--bad);border-color:var(--bad)}
+.bad .ck::after{content:"";position:absolute;inset:2px;background:linear-gradient(45deg,transparent 42%,#fff 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42% 58%,transparent 58%)}
+.run .ck{border-color:var(--acc);border-top-color:transparent;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.nf{margin:24px 6px 0;font-size:13.5px;color:var(--mut)}
+.nf p{margin:0 0 10px}
+
+.prob{grid-area:prob;overflow-y:auto;background:var(--pan);padding:28px clamp(16px,3vw,40px) 40px;border-right:1px solid var(--line)}
+.prob>*{max-width:70ch}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--mut)}
+.lv{font-style:normal;font-size:13px;font-weight:500;padding:2px 10px;border-radius:12px;background:var(--pan2);color:var(--ink)}
+.lv::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--ok)}
+.lv.m::before{background:var(--acc)}.lv.d::before{background:var(--bad)}
+.it .lv{background:none;padding:0;color:var(--mut)}
+.okc{font-size:13px;font-weight:600;color:var(--ok)}
+h1{font-size:clamp(30px,2.8vw,40px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:10px 0 18px}
+h2{font-size:17px;font-weight:600;margin:28px 0 10px}
+.txt p,.txt ul{margin:0 0 14px}
+.txt ul{padding-left:22px}
+.txt li{margin:3px 0}
+:not(pre)>code{font-size:.9em;background:var(--pan2);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
+pre.cod,pre.saida,.exm pre,.cmp pre{background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:14px;line-height:1.5;margin:0 0 14px}
+pre.saida{border-left:3px solid var(--acc)}
+.exm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
+.exm b,.cmp b{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-bottom:4px}
+.note{font-size:14px;color:var(--mut);margin:4px 0 16px}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;cursor:pointer;font-weight:500}
+summary::-webkit-details-marker{display:none}
+.prob summary::after{content:"+";font-size:22px;font-weight:400;color:var(--mut)}
+.prob details[open] summary::after{content:"−"}
+details>p,details>pre,details>.cod{margin-bottom:16px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
+
+.ide{grid-area:ide;display:grid;grid-template-rows:auto minmax(160px,1fr) minmax(220px,42%);background:var(--pan);min-height:0}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--pan)}
+.fn{font:500 14px var(--mono);color:var(--mut);margin-right:auto;padding-left:4px}
+.ed{position:relative;min-height:0}
+.ed .CodeMirror,.ed .ta{position:absolute;inset:0;height:auto}
+.ta{width:100%;border:0;resize:none;padding:12px 16px;background:var(--pan);font:15px/1.6 var(--mono);tab-size:4}
+.CodeMirror{font:15px/1.6 var(--mono);background:var(--pan);color:var(--ink)}
+.CodeMirror-gutters{background:var(--pan);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--mut);padding:0 10px 0 6px}
+.CodeMirror-cursor{border-left:2px solid var(--acc)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:light-dark(#ffdcc9,#45291b)}
+.CodeMirror-lines{padding:10px 0}
+.cm-s-default .cm-keyword{color:var(--k);font-weight:500}
+.cm-s-default .cm-string{color:var(--s)}
+.cm-s-default .cm-number,.cm-s-default .cm-atom{color:var(--nu)}
+.cm-s-default .cm-comment{color:var(--cm);font-style:italic}
+.cm-s-default .cm-builtin{color:var(--bi)}
+.cm-s-default .cm-def{color:var(--ink);font-weight:600}
+.cm-s-default .cm-variable,.cm-s-default .cm-variable-2,.cm-s-default .cm-property{color:var(--ink)}
+.cm-s-default .cm-operator,.cm-s-default .cm-meta{color:var(--mut)}
+div.CodeMirror span.CodeMirror-matchingbracket{color:var(--acci);text-decoration:underline}
+.errl{background:var(--badb)}
+
+.pnl{display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--pan2);min-height:0}
+.tabs{display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid var(--line)}
+.tabs button{border-radius:0;padding:0 14px;color:var(--mut);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.kb{margin-left:auto;font-size:12.5px;color:var(--mut);white-space:nowrap;padding-right:6px}
+.tp{flex:1;overflow:auto;padding:12px 14px 16px}
+#stdin{width:100%;min-height:96px;height:calc(100% - 40px);resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--pan);padding:10px 12px;font:16px/1.5 var(--mono)}
+.tp .note{margin:8px 0 0}
+pre.con{font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.con .in{color:var(--mut);font-style:italic}
+.err{margin-top:12px;border:1px solid var(--bad);background:var(--badb);border-radius:8px;padding:10px 14px}
+.err b{color:var(--bad)}
+.err pre{font-size:13.5px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.err p{margin:6px 0 0;font-size:14.5px}
+.ban{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-radius:10px;padding:12px 14px;margin-bottom:12px;border:1px solid}
+.ban ul{margin:6px 0 0;padding-left:20px;width:100%}
+.win{background:var(--okb);border-color:var(--ok)}.win b{color:var(--ok)}
+.lose{background:var(--badb);border-color:var(--bad)}
+.warn{background:var(--accb);border-color:var(--acc)}
+.cells{display:flex;gap:4px;margin:0 0 12px}
+.cells i{width:22px;height:8px;border-radius:2px;background:var(--line)}
+.cells .ok{background:var(--ok)}.cells .bad{background:var(--bad)}.cells .run{background:var(--acc)}
+.row{border:1px solid var(--line);border-radius:8px;background:var(--pan);margin-bottom:8px}
+.row:last-of-type{border-bottom:1px solid var(--line)}
+.rs{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;font-weight:500}
+.rs em{margin-left:auto;font-style:normal;font-size:14px;color:var(--mut);font-weight:400}
+.bad .rs em{color:var(--bad)}.ok .rs em{color:var(--ok)}
+.row .cmp,.row .err,.row .dif{margin:0 12px 12px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0 12px}
+.cmp pre{margin:0 0 8px;font-size:13.5px}
+.cmp mark{background:var(--badb);color:var(--bad);outline:1px solid var(--bad)}
+.dif{font-size:14.5px}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0 / .4);z-index:19}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--pan);padding:10px 16px;border-radius:8px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+
+@media (max-width:1180px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"top top" "prob ide"}
+  #bmenu{display:flex;align-items:center}
+  .nav{position:fixed;z-index:20;top:0;bottom:0;left:0;width:min(320px,88vw);transform:translateX(-100%);box-shadow:0 0 40px rgb(0 0 0 / .25)}
+  .nav.open{transform:none}
+}
+@media (max-width:820px){
+  html,body{height:auto}
+  .app{display:block;height:auto}
+  .prob{border-right:0;padding-bottom:28px}
+  .ide{display:block;border-top:1px solid var(--line)}
+  .bar{position:sticky;top:0;z-index:5}
+  .ed{height:max(300px,52vh)}
+  .tp{min-height:180px}
+  #stdin{height:130px}
+  .kb{display:none}
+}
+@media (max-width:620px){.logo span{display:none}}
+@media (max-width:480px){
+  .bar{flex-wrap:wrap}
+  .fn{display:none}
+  .lg{display:none}.sm{display:inline}
+  .bar button{flex:1;padding:0 10px}
+  .st{padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button id="bmenu" aria-label="Lista de exercícios" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#ff4f00"/><path d="M8 9l5 5-5 5" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 19h6" stroke="#111" stroke-width="2.6" stroke-linecap="round"/></svg><span>Pratique Python</span></div>
+    <div class="prog" title="Exercícios resolvidos"><div class="trk"><i id="pbar"></i></div><span id="ptxt">0 de 83</span></div>
+    <button class="st" id="st" disabled><i></i><span id="sttxt">Carregando Python…</span></button>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="Exercícios">
+    <div class="nh"><label class="sr" for="q">Buscar exercício</label><input id="q" type="search" placeholder="Buscar exercício ou nível" autocomplete="off"></div>
+    <div id="mods"></div>
+    <div class="nf"><p>Sem login: o progresso e os seus códigos ficam salvos só neste navegador.</p><button id="bzero" class="ghost">Recomeçar do zero</button></div>
+  </nav>
+
+  <main class="prob" id="prob">
+    <h1>Pratique Python</h1>
+    <p>83 exercícios de Python para iniciantes, com correção automática. Escolha um exercício, escreva o código e clique em Enviar.</p>
+  </main>
+
+  <section class="ide" aria-label="Editor de código">
+    <div class="bar">
+      <span class="fn">main.py</span>
+      <button id="breset" class="ghost" title="Volta o editor para o código inicial do exercício"><span class="lg">Código inicial</span><span class="sm">Restaurar</span></button>
+      <button id="brun" class="sec" title="Roda o código com a entrada da aba Entrada (Ctrl+Enter)">Executar</button>
+      <button id="bsend" class="pri" title="Confere o código com todos os testes (Ctrl+Shift+Enter)">Enviar</button>
+    </div>
+    <div class="ed" id="ed"></div>
+    <div class="pnl">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-in" aria-controls="p-in" aria-selected="true">Entrada</button>
+        <button role="tab" id="t-out" aria-controls="p-out" aria-selected="false">Saída</button>
+        <button role="tab" id="t-res" aria-controls="p-res" aria-selected="false">Testes</button>
+        <span class="kb">Ctrl+Enter executa · Ctrl+Shift+Enter envia</span>
+      </div>
+      <div class="tp" id="p-in" role="tabpanel"><label class="sr" for="stdin">Entrada do programa</label><textarea id="stdin" spellcheck="false" autocomplete="off"></textarea><p class="note" id="innote">Cada linha é a resposta de um input(). O Executar usa esta entrada; o Enviar usa os testes do exercício.</p></div>
+      <div class="tp" id="p-out" role="tabpanel" hidden><div id="cons"></div></div>
+      <div class="tp" id="p-res" role="tabpanel" hidden><div id="res"></div></div>
+    </div>
+  </section>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script type="text/js-worker" id="wsrc">// Executor de Python (Skulpt) que roda num Web Worker. O build.py embute este arquivo na página.
+importScripts('https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js', 'https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js');
+function ler(x) {
+  if (Sk.builtinFiles === undefined || Sk.builtinFiles.files[x] === undefined) throw "File not found: '" + x + "'";
+  return Sk.builtinFiles.files[x];
+}
+function texto(o) {
+  if (o === undefined || o === null) return '';
+  if (typeof o === 'string') return o;
+  if (typeof o.v === 'string') return o.v;
+  try { return Sk.misceval.objectRepr(o); } catch (_) { return String(o); }
+}
+function conv(err) {
+  if (err instanceof Sk.builtin.BaseException) {
+    const tipo = err.tp$name;
+    const a = (err.args && err.args.v) || [];
+    const m = a.length ? texto(a[0]) : '';
+    let linha = null;
+    for (const f of (err.traceback || [])) if (f && f.lineno) { linha = f.lineno; break; }
+    if (linha === null && a.length > 2 && a[2] && typeof a[2].v === 'number') linha = a[2].v;
+    return { tipo: tipo, msg: tipo + (m ? ': ' + m : ''), linha: linha };
+  }
+  return { tipo: 'Interno', msg: String((err && err.message) || err), linha: null };
+}
+self.onmessage = async function (e) {
+  const d = e.data;
+  if (d.t !== 'run') return;
+  const linhas = d.stdin.replace(/\r/g, '').split('\n');
+  if (linhas.length && linhas[linhas.length - 1] === '') linhas.pop();
+  let pos = 0, n = 0, cheio = false, eof = false;
+  const segs = [];
+  const add = (t, s) => {
+    n += s.length;
+    if (n > 200000) { cheio = true; return; }
+    const l = segs[segs.length - 1];
+    if (t === 'o' && l && l[0] === 'o') l[1] += s; else segs.push([t, s]);
+  };
+  Sk.configure({
+    output: s => add('o', String(s)),
+    read: ler,
+    __future__: Sk.python3,
+    inputfunTakesPrompt: true,
+    inputfun: p => {
+      if (pos >= linhas.length) { eof = true; throw new Error('EOF when reading a line'); }
+      const v = linhas[pos++];
+      if (d.echo) add('i', texto(p) + v + '\n');
+      return v;
+    }
+  });
+  let erro = null;
+  try { await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, d.code, true)); }
+  catch (err) {
+    erro = conv(err);
+    if (eof) { erro.tipo = 'EOFError'; erro.msg = 'EOFError: EOF when reading a line'; }
+  }
+  if (cheio && !erro) erro = { tipo: 'Limite', msg: '', linha: null };
+  const out = segs.filter(s => s[0] === 'o').map(s => s[1]).join('');
+  postMessage({ t: 'res', id: d.id, r: { out: out, segs: segs, erro: erro } });
+};
+postMessage({ t: 'ready' });
+</script>
+<script type="application/json" id="dados">{"mods":[{"id":"print","nome":"Print e variáveis","lem":"<pre class=\"cod\">print(\"Olá!\")              # mostra um texto\nnome = \"Ana\"               # texto (str)\nidade = 20                 # inteiro (int)\naltura = 1.68              # decimal (float), sempre com ponto\nprint(nome, idade)         # vários valores, separados por espaço\nprint(f\"{nome} tem {idade} anos\")\nprint(f\"{altura:.1f}\")     # 1 casa decimal<\/pre>\n<p>Uma f-string começa com <code>f<\/code> antes das aspas; o que estiver entre <code>{}<\/code> é trocado pelo valor.<\/p>"},{"id":"entrada","nome":"Entrada e conversão","lem":"<pre class=\"cod\">texto = input()            # lê uma linha; sempre devolve texto\nn = int(input())           # converte para inteiro\nx = float(input())         # converte para decimal\nprint(n + 1)\nprint(f\"{x:.2f}\")          # 2 casas decimais\nprint(7 / 2, 7 // 2, 7 % 2)   # 3.5 3 1<\/pre>\n<p>Cada <code>input()<\/code> lê <strong>uma linha<\/strong> da entrada. Pode escrever uma mensagem, como <code>input(\"Idade: \")<\/code>: aqui ela aparece no console, mas não conta na correção.<\/p>"},{"id":"condicionais","nome":"Condicionais","lem":"<pre class=\"cod\">if nota &gt;= 7:\n    print(\"Aprovado\")\nelif nota &gt;= 5:\n    print(\"Recuperação\")\nelse:\n    print(\"Reprovado\")<\/pre>\n<p>Comparações: <code>==<\/code> <code>!=<\/code> <code>&gt;<\/code> <code>&lt;<\/code> <code>&gt;=<\/code> <code>&lt;=<\/code>. Combine com <code>and<\/code>, <code>or<\/code> e <code>not<\/code>. As linhas de dentro de cada bloco ficam recuadas com 4 espaços, e a linha do <code>if<\/code> termina com dois-pontos.<\/p>"},{"id":"listas","nome":"Listas","lem":"<pre class=\"cod\">frutas = [\"maçã\", \"uva\"]\nfrutas.append(\"kiwi\")      # adiciona no fim\nfrutas[0]                  # primeiro item\nfrutas[-1]                 # último item\nlen(frutas)                # quantidade de itens\n\"uva\" in frutas            # True ou False\npalavras = input().split()                  # \"a b c\" -&gt; ['a', 'b', 'c']\nnums = [int(x) for x in input().split()]    # \"3 1 2\" -&gt; [3, 1, 2]\nsum(nums), max(nums), min(nums), sorted(nums)<\/pre>\n<p>Os índices começam em <code>0<\/code>. O último item fica em <code>len(lista) - 1<\/code>, ou simplesmente <code>-1<\/code>.<\/p>"},{"id":"loops","nome":"Loops","lem":"<pre class=\"cod\">for i in range(1, 6):      # 1, 2, 3, 4, 5\n    print(i)\n\nfor fruta in frutas:       # percorre cada item da lista\n    print(fruta)\n\ntotal = 0\nwhile total &lt; 100:         # repete enquanto for verdade\n    total = total + 30\n\nprint(i, end=\" \")          # mostra sem pular linha<\/pre>\n<p><code>range(a, b)<\/code> vai de <code>a<\/code> até <code>b - 1<\/code>. <code>break<\/code> sai do loop na hora.<\/p>"},{"id":"desafios","nome":"Desafios","lem":"<p>Aqui você junta tudo: entrada, condicionais, listas e loops. Resolva um exemplo pequeno no papel antes de programar e escreva o código aos poucos, usando o botão Executar para conferir cada parte.<\/p>\n<pre class=\"cod\">total = 0                  # acumulador\ncontador = 0               # contador\nfor x in numeros:\n    total += x             # o mesmo que total = total + x\n    if x &gt; 0:\n        contador += 1<\/pre>"}],"ex":[{"id":"ola-mundo","mod":"print","t":"Olá, mundo!","n":"Fácil","h":"<p>Todo programador começa assim. Escreva um programa que mostre na tela a mensagem <code>Olá, mundo!<\/code>, exatamente como está (com vírgula, acento e exclamação).<\/p>\n<p>Para mostrar algo, use a função <code>print()<\/code> com o texto entre aspas.<\/p>","ini":"# Escreva seu código abaixo\n","sol":"print(\"Olá, mundo!\")\n","dica":"Textos ficam entre aspas: <code>print(\"seu texto aqui\")<\/code>.","tests":[{"i":"","o":"Olá, mundo!"}],"usar":[],"evitar":[]},{"id":"tres-linhas","mod":"print","t":"Três linhas","n":"Fácil","h":"<p>Cada <code>print()<\/code> mostra uma linha. Mostre as três frases abaixo, uma em cada linha:<\/p>\n<pre class=\"saida\">Python é divertido\nEstou aprendendo a programar\nVamos praticar!<\/pre>","ini":"# Use três print()\n","sol":"print(\"Python é divertido\")\nprint(\"Estou aprendendo a programar\")\nprint(\"Vamos praticar!\")\n","dica":"Use um <code>print()<\/code> para cada frase. Confira acentos e pontuação: a correção compara letra por letra.","tests":[{"i":"","o":"Python é divertido\nEstou aprendendo a programar\nVamos praticar!"}],"usar":[],"evitar":[]},{"id":"variaveis","mod":"print","t":"Guardando valores","n":"Fácil","h":"<p>Variáveis guardam valores para usar depois: <code>cidade = \"Natal\"<\/code>.<\/p>\n<p>Crie três variáveis:<\/p>\n<ul><li><code>nome<\/code>, com o texto <code>Marina<\/code><\/li><li><code>idade<\/code>, com o número <code>28<\/code><\/li><li><code>altura<\/code>, com o número <code>1.65<\/code><\/li><\/ul>\n<p>Depois mostre o valor de cada uma, uma por linha, nessa ordem.<\/p>","ini":"# Crie as variáveis nome, idade e altura\n\n\n# Mostre cada uma com print()\n","sol":"nome = \"Marina\"\nidade = 28\naltura = 1.65\nprint(nome)\nprint(idade)\nprint(altura)\n","dica":"Para mostrar o valor de uma variável, escreva o nome dela sem aspas: <code>print(nome)<\/code>. Com aspas, aparece a palavra “nome”.","tests":[{"i":"","o":"Marina\n28\n1.65"}],"usar":[["print\\s*\\(\\s*nome\\s*\\)","Mostre o valor usando a variável, sem aspas: print(nome)."]],"evitar":[]},{"id":"troca","mod":"print","t":"Troca de valores","n":"Médio","h":"<p>O código já tem duas variáveis: <code>a<\/code> vale <code>5<\/code> e <code>b<\/code> vale <code>8<\/code>. Troque os valores entre elas, para que <code>a<\/code> passe a valer <code>8<\/code> e <code>b<\/code> passe a valer <code>5<\/code>.<\/p>\n<p>A regra: não digite os números de novo. Faça a troca usando as próprias variáveis.<\/p>","ini":"a = 5\nb = 8\n\n# Troque os valores de a e b aqui\n\n\nprint(\"a =\", a)\nprint(\"b =\", b)\n","sol":"a = 5\nb = 8\naux = a\na = b\nb = aux\nprint(\"a =\", a)\nprint(\"b =\", b)\n","dica":"Se fizer <code>a = b<\/code> direto, o valor antigo de <code>a<\/code> se perde. Guarde-o antes numa variável auxiliar: <code>aux = a<\/code>, depois <code>a = b<\/code> e <code>b = aux<\/code>. Python também aceita <code>a, b = b, a<\/code>.","tests":[{"i":"","o":"a = 8\nb = 5"}],"usar":[],"evitar":[["\\ba\\s*=\\s*8\\b|\\bb\\s*=\\s*5\\b","Não escreva os números de novo: troque usando as próprias variáveis."]]},{"id":"cartao","mod":"print","t":"Cartão de visita","n":"Fácil","h":"<p>Uma <strong>f-string<\/strong> monta textos com variáveis dentro: coloque um <code>f<\/code> antes das aspas e o nome da variável entre chaves.<\/p>\n<pre class=\"cod\">fruta = \"manga\"\nprint(f\"Eu gosto de {fruta}\")<\/pre>\n<p>Usando as variáveis do código, mostre a frase:<\/p>\n<pre class=\"saida\">Meu nome é Carlos, sou programador e moro em Recife.<\/pre>","ini":"nome = \"Carlos\"\nprofissao = \"programador\"\ncidade = \"Recife\"\n\n# Mostre a frase usando uma f-string\n","sol":"nome = \"Carlos\"\nprofissao = \"programador\"\ncidade = \"Recife\"\nprint(f\"Meu nome é {nome}, sou {profissao} e moro em {cidade}.\")\n","dica":"Comece com <code>print(f\"Meu nome é {nome}, ...\")<\/code> e continue a frase com as outras variáveis.","tests":[{"i":"","o":"Meu nome é Carlos, sou programador e moro em Recife."}],"usar":[["\\b[fF][\\\"']","Use uma f-string: coloque f antes das aspas, como f\"... {variavel} ...\"."],["\\{\\s*cidade\\s*\\}","Coloque as variáveis entre chaves dentro da f-string, como {cidade}."]],"evitar":[]},{"id":"total-compra","mod":"print","t":"Total da compra","n":"Fácil","h":"<p>Dentro das chaves de uma f-string você pode fazer contas e formatar números: <code>{valor:.2f}<\/code> mostra o valor com <strong>duas casas decimais<\/strong>.<\/p>\n<p>Com as variáveis do código, calcule o total (preço vezes quantidade) e mostre:<\/p>\n<pre class=\"saida\">3 x Caderno = R$ 37.50<\/pre>","ini":"produto = \"Caderno\"\npreco = 12.5\nquantidade = 3\n\n# Mostre a linha do total com uma f-string\n","sol":"produto = \"Caderno\"\npreco = 12.5\nquantidade = 3\nprint(f\"{quantidade} x {produto} = R$ {preco * quantidade:.2f}\")\n","dica":"A conta pode ir direto nas chaves: <code>{preco * quantidade:.2f}<\/code>.","tests":[{"i":"","o":"3 x Caderno = R$ 37.50"}],"usar":[["\\b[fF][\\\"']","Use uma f-string: coloque f antes das aspas, como f\"... {variavel} ...\"."]],"evitar":[["37\\.5","Calcule o total com as variáveis em vez de escrever o resultado."]]},{"id":"data","mod":"print","t":"Separadores do print","n":"Fácil","h":"<p>O <code>print()<\/code> aceita vários valores separados por vírgula e coloca um espaço entre eles. O parâmetro <code>sep<\/code> troca esse espaço por outro texto:<\/p>\n<pre class=\"cod\">print(\"a\", \"b\", \"c\", sep=\"-\")   # mostra a-b-c<\/pre>\n<p>Usando as variáveis <code>dia<\/code>, <code>mes<\/code> e <code>ano<\/code>, mostre a data em dois formatos, um por linha:<\/p>\n<pre class=\"saida\">15/12/2026\n2026-12-15<\/pre>","ini":"dia = 15\nmes = 12\nano = 2026\n\n# Mostre a data nos dois formatos\n","sol":"dia = 15\nmes = 12\nano = 2026\nprint(dia, mes, ano, sep=\"/\")\nprint(ano, mes, dia, sep=\"-\")\n","dica":"<code>print(dia, mes, ano, sep=\"/\")<\/code> resolve a primeira linha. Na segunda, mude a ordem e o separador.","tests":[{"i":"","o":"15/12/2026\n2026-12-15"}],"usar":[],"evitar":[["15/12|2026-","Use as variáveis em vez de escrever a data pronta."]]},{"id":"tipos","mod":"print","t":"Descobrindo tipos","n":"Fácil","h":"<p>Todo valor tem um <strong>tipo<\/strong>, e a função <code>type()<\/code> mostra qual é:<\/p>\n<ul><li><code>int<\/code>: número inteiro, como <code>42<\/code><\/li><li><code>float<\/code>: número com casas decimais, como <code>3.14<\/code><\/li><li><code>str<\/code>: texto, sempre entre aspas, como <code>\"42\"<\/code><\/li><li><code>bool<\/code>: verdadeiro ou falso, <code>True<\/code> ou <code>False<\/code><\/li><\/ul>\n<p>Mostre o tipo de cada uma das quatro variáveis do código, uma por linha, na ordem <code>a<\/code>, <code>b<\/code>, <code>c<\/code>, <code>d<\/code>.<\/p>","ini":"a = 42\nb = 3.14\nc = \"42\"\nd = True\n\n# Mostre o tipo de cada variável, uma por linha\n","sol":"a = 42\nb = 3.14\nc = \"42\"\nd = True\nprint(type(a))\nprint(type(b))\nprint(type(c))\nprint(type(d))\n","dica":"Coloque uma função dentro da outra: <code>print(type(a))<\/code>.","tests":[{"i":"","o":"<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>"}],"usar":[["\\btype\\s*\\(","Use a função type()."]],"evitar":[]},{"id":"operacoes","mod":"print","t":"Operadores aritméticos","n":"Médio","h":"<p>Python tem sete operadores aritméticos:<\/p>\n<ul><li><code>+<\/code> soma, <code>-<\/code> subtração e <code>*<\/code> multiplicação<\/li><li><code>/<\/code> divisão (o resultado é sempre <code>float<\/code>)<\/li><li><code>//<\/code> divisão inteira (descarta a parte decimal)<\/li><li><code>%<\/code> resto da divisão<\/li><li><code>**<\/code> potência<\/li><\/ul>\n<p>Com <code>x = 17<\/code> e <code>y = 5<\/code>, mostre o resultado de cada operação, exatamente neste formato:<\/p>\n<pre class=\"saida\">17 + 5 = 22\n17 - 5 = 12\n17 * 5 = 85\n17 / 5 = 3.4\n17 // 5 = 3\n17 % 5 = 2\n17 ** 5 = 1419857<\/pre>","ini":"x = 17\ny = 5\n\n# Use f-strings com as variáveis x e y\n","sol":"x = 17\ny = 5\nprint(f\"{x} + {y} = {x + y}\")\nprint(f\"{x} - {y} = {x - y}\")\nprint(f\"{x} * {y} = {x * y}\")\nprint(f\"{x} / {y} = {x / y}\")\nprint(f\"{x} // {y} = {x // y}\")\nprint(f\"{x} % {y} = {x % y}\")\nprint(f\"{x} ** {y} = {x ** y}\")\n","dica":"Uma linha por operação, com a conta dentro das chaves: <code>print(f\"{x} + {y} = {x + y}\")<\/code>.","tests":[{"i":"","o":"17 + 5 = 22\n17 - 5 = 12\n17 * 5 = 85\n17 / 5 = 3.4\n17 // 5 = 3\n17 % 5 = 2\n17 ** 5 = 1419857"}],"usar":[["\\b[fF][\\\"']","Use uma f-string: coloque f antes das aspas, como f\"... {variavel} ...\"."]],"evitar":[["1419857","Calcule com o operador ** em vez de escrever o resultado."]]},{"id":"ola-voce","mod":"entrada","t":"Olá, você","n":"Fácil","h":"<p>A função <code>input()<\/code> lê uma linha digitada e devolve esse texto:<\/p>\n<pre class=\"cod\">nome = input()<\/pre>\n<p>Leia um nome e mostre a saudação abaixo, trocando pelo nome lido:<\/p>\n<pre class=\"saida\">Olá, Ana! Bem-vindo(a) ao Python.<\/pre>\n<p>Se quiser, escreva uma mensagem dentro do <code>input(\"Seu nome: \")<\/code>. Ela aparece quando você executa, mas não conta na correção.<\/p>","ini":"# Leia o nome com input()\n\n\n# Mostre a saudação\n","sol":"nome = input()\nprint(f\"Olá, {nome}! Bem-vindo(a) ao Python.\")\n","dica":"Guarde o texto lido numa variável e use uma f-string: <code>print(f\"Olá, {nome}! ...\")<\/code>.","tests":[{"i":"Ana","o":"Olá, Ana! Bem-vindo(a) ao Python."},{"i":"João Pedro","o":"Olá, João Pedro! Bem-vindo(a) ao Python."},{"i":"Lu","o":"Olá, Lu! Bem-vindo(a) ao Python."}],"usar":[],"evitar":[]},{"id":"soma-dois","mod":"entrada","t":"Soma de dois números","n":"Fácil","h":"<p>Cuidado: <code>input()<\/code> <strong>sempre<\/strong> devolve texto. Somar dois textos cola um no outro: <code>\"3\" + \"4\"<\/code> dá <code>\"34\"<\/code>. Para fazer contas, converta com <code>int()<\/code>:<\/p>\n<pre class=\"cod\">n = int(input())<\/pre>\n<p>Leia dois números inteiros, um em cada linha, e mostre a soma.<\/p>\n<p><strong>Entrada:<\/strong> dois inteiros, um por linha.<\/p>\n<p><strong>Saída:<\/strong> a soma.<\/p>","ini":"\n","sol":"a = int(input())\nb = int(input())\nprint(a + b)\n","dica":"Converta já na leitura: <code>a = int(input())<\/code>. Cada <code>input()<\/code> lê uma linha, então use dois.","tests":[{"i":"3\n4","o":"7"},{"i":"10\n-2","o":"8"},{"i":"0\n0","o":"0"},{"i":"123\n877","o":"1000"}],"usar":[],"evitar":[]},{"id":"dobro-triplo","mod":"entrada","t":"Dobro, triplo e metade","n":"Fácil","h":"<p>Leia um número inteiro e mostre o dobro, o triplo e a metade dele.<\/p>\n<p><strong>Entrada:<\/strong> um inteiro.<\/p>\n<p><strong>Saída:<\/strong> três linhas, como nos exemplos. A divisão com <code>/<\/code> sempre resulta em <code>float<\/code>, por isso a metade de 8 aparece como <code>4.0<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\nprint(f\"Dobro: {n * 2}\")\nprint(f\"Triplo: {n * 3}\")\nprint(f\"Metade: {n / 2}\")\n","dica":"Faça a conta dentro da f-string: <code>print(f\"Dobro: {n * 2}\")<\/code>.","tests":[{"i":"7","o":"Dobro: 14\nTriplo: 21\nMetade: 3.5"},{"i":"8","o":"Dobro: 16\nTriplo: 24\nMetade: 4.0"},{"i":"0","o":"Dobro: 0\nTriplo: 0\nMetade: 0.0"},{"i":"-3","o":"Dobro: -6\nTriplo: -9\nMetade: -1.5"}],"usar":[],"evitar":[]},{"id":"idade-dias","mod":"entrada","t":"Idade em dias","n":"Fácil","h":"<p>Leia a idade de uma pessoa, em anos, e mostre quantos dias ela já viveu, aproximadamente. Considere que todo ano tem 365 dias.<\/p>\n<p><strong>Entrada:<\/strong> um inteiro com a idade.<\/p>\n<p><strong>Saída:<\/strong> <code>Você já viveu cerca de X dias.<\/code><\/p>","ini":"\n","sol":"idade = int(input())\nprint(f\"Você já viveu cerca de {idade * 365} dias.\")\n","dica":"Converta a idade com <code>int()<\/code> antes de multiplicar. Sem isso, <code>\"20\" * 365<\/code> repete o texto 365 vezes!","tests":[{"i":"20","o":"Você já viveu cerca de 7300 dias."},{"i":"1","o":"Você já viveu cerca de 365 dias."},{"i":"45","o":"Você já viveu cerca de 16425 dias."}],"usar":[],"evitar":[]},{"id":"media-tres","mod":"entrada","t":"Média de três notas","n":"Fácil","h":"<p>Notas podem ter casas decimais, então use <code>float()<\/code> em vez de <code>int()<\/code>. Em Python o decimal usa <strong>ponto<\/strong>: <code>7.5<\/code>.<\/p>\n<p>Leia três notas e mostre a média aritmética com <strong>duas casas decimais<\/strong>.<\/p>\n<p><strong>Entrada:<\/strong> três números, um por linha.<\/p>\n<p><strong>Saída:<\/strong> <code>Média: X.XX<\/code><\/p>","ini":"\n","sol":"a = float(input())\nb = float(input())\nc = float(input())\nmedia = (a + b + c) / 3\nprint(f\"Média: {media:.2f}\")\n","dica":"Atenção aos parênteses: <code>(a + b + c) / 3<\/code>. Sem eles, só o <code>c<\/code> é dividido por 3. Formate com <code>{media:.2f}<\/code>.","tests":[{"i":"7\n8\n9","o":"Média: 8.00"},{"i":"5.5\n6\n7.25","o":"Média: 6.25"},{"i":"10\n9.5\n8.7","o":"Média: 9.40"},{"i":"3\n4\n4","o":"Média: 3.67"}],"usar":[],"evitar":[]},{"id":"temperatura","mod":"entrada","t":"Celsius para Fahrenheit","n":"Fácil","h":"<p>Leia uma temperatura em graus Celsius e converta para Fahrenheit com a fórmula:<\/p>\n<pre class=\"cod\">F = C * 9 / 5 + 32<\/pre>\n<p><strong>Entrada:<\/strong> um número (pode ter casas decimais).<\/p>\n<p><strong>Saída:<\/strong> as duas temperaturas com uma casa decimal, no formato <code>25.0°C = 77.0°F<\/code>.<\/p>","ini":"\n","sol":"c = float(input())\nf = c * 9 / 5 + 32\nprint(f\"{c:.1f}°C = {f:.1f}°F\")\n","dica":"Use <code>float(input())<\/code> e formate os dois valores com <code>:.1f<\/code>. O símbolo <code>°<\/code> pode ser copiado do enunciado.","tests":[{"i":"25","o":"25.0°C = 77.0°F"},{"i":"0","o":"0.0°C = 32.0°F"},{"i":"-40","o":"-40.0°C = -40.0°F"},{"i":"36.6","o":"36.6°C = 97.9°F"},{"i":"100","o":"100.0°C = 212.0°F"}],"usar":[],"evitar":[]},{"id":"antecessor-sucessor","mod":"entrada","t":"Antecessor e sucessor","n":"Fácil","h":"<p>Leia um número inteiro e mostre seu antecessor e seu sucessor.<\/p>\n<p><strong>Entrada:<\/strong> um inteiro.<\/p>\n<p><strong>Saída:<\/strong> <code>O antecessor de 10 é 9 e o sucessor é 11.<\/code><\/p>","ini":"\n","sol":"n = int(input())\nprint(f\"O antecessor de {n} é {n - 1} e o sucessor é {n + 1}.\")\n","dica":"As contas podem ficar dentro das chaves: <code>{n - 1}<\/code> e <code>{n + 1}<\/code>.","tests":[{"i":"10","o":"O antecessor de 10 é 9 e o sucessor é 11."},{"i":"0","o":"O antecessor de 0 é -1 e o sucessor é 1."},{"i":"-5","o":"O antecessor de -5 é -6 e o sucessor é -4."},{"i":"999","o":"O antecessor de 999 é 998 e o sucessor é 1000."}],"usar":[],"evitar":[]},{"id":"quociente-resto","mod":"entrada","t":"Quociente e resto","n":"Fácil","h":"<p>Leia dois inteiros <code>a<\/code> e <code>b<\/code> e mostre o quociente da divisão inteira (<code>//<\/code>) e o resto (<code>%<\/code>) de <code>a<\/code> por <code>b<\/code>.<\/p>\n<p><strong>Entrada:<\/strong> dois inteiros, um por linha (<code>b<\/code> nunca é zero).<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Quociente: 3\nResto: 2<\/pre>","ini":"\n","sol":"a = int(input())\nb = int(input())\nprint(f\"Quociente: {a // b}\")\nprint(f\"Resto: {a % b}\")\n","dica":"17 dividido por 5 dá 3 e sobra 2: <code>17 // 5<\/code> é 3 e <code>17 % 5<\/code> é 2.","tests":[{"i":"17\n5","o":"Quociente: 3\nResto: 2"},{"i":"20\n4","o":"Quociente: 5\nResto: 0"},{"i":"7\n9","o":"Quociente: 0\nResto: 7"},{"i":"100\n7","o":"Quociente: 14\nResto: 2"}],"usar":[],"evitar":[]},{"id":"restaurante","mod":"entrada","t":"Conta do restaurante","n":"Médio","h":"<p>Um grupo de amigos vai dividir a conta do restaurante em partes iguais, e a conta ainda tem <strong>10% de taxa de serviço<\/strong>.<\/p>\n<p>Leia o valor da conta e o número de pessoas. Mostre o total com a taxa e quanto cada pessoa paga, com duas casas decimais.<\/p>\n<p><strong>Entrada:<\/strong> o valor da conta (decimal) e o número de pessoas (inteiro), um por linha.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Total com 10%: R$ 165.00\nCada pessoa paga: R$ 55.00<\/pre>","ini":"\n","sol":"conta = float(input())\npessoas = int(input())\ntotal = conta * 1.10\nprint(f\"Total com 10%: R$ {total:.2f}\")\nprint(f\"Cada pessoa paga: R$ {total / pessoas:.2f}\")\n","dica":"Somar 10% é o mesmo que multiplicar por 1.10. Depois divida o total pelo número de pessoas.","tests":[{"i":"150\n3","o":"Total com 10%: R$ 165.00\nCada pessoa paga: R$ 55.00"},{"i":"120.50\n4","o":"Total com 10%: R$ 132.55\nCada pessoa paga: R$ 33.14"},{"i":"80\n3","o":"Total com 10%: R$ 88.00\nCada pessoa paga: R$ 29.33"},{"i":"47.3\n1","o":"Total com 10%: R$ 52.03\nCada pessoa paga: R$ 52.03"}],"usar":[],"evitar":[]},{"id":"segundos","mod":"entrada","t":"Segundos para horas","n":"Médio","h":"<p>Leia uma quantidade de segundos e mostre o tempo no formato <code>H:MM:SS<\/code>.<\/p>\n<p>Para mostrar sempre dois dígitos, use <code>:02d<\/code> na f-string: <code>f\"{7:02d}\"<\/code> mostra <code>07<\/code>.<\/p>\n<p><strong>Entrada:<\/strong> um inteiro com o total de segundos.<\/p>\n<p><strong>Saída:<\/strong> o tempo no formato <code>H:MM:SS<\/code>. As horas podem passar de 24.<\/p>","ini":"\n","sol":"t = int(input())\nh = t // 3600\nm = t % 3600 // 60\ns = t % 60\nprint(f\"{h}:{m:02d}:{s:02d}\")\n","dica":"Uma hora tem 3600 segundos: <code>t // 3600<\/code> dá as horas. O que sobra (<code>t % 3600<\/code>) dividido por 60 dá os minutos, e <code>t % 60<\/code> dá os segundos.","tests":[{"i":"3661","o":"1:01:01"},{"i":"59","o":"0:00:59"},{"i":"86399","o":"23:59:59"},{"i":"7200","o":"2:00:00"},{"i":"100000","o":"27:46:40"}],"usar":[],"evitar":[]},{"id":"circulo","mod":"entrada","t":"Área e perímetro do círculo","n":"Fácil","h":"<p>Leia o raio de um círculo e mostre sua área e seu perímetro, com duas casas decimais. Use <code>pi = 3.14159<\/code>.<\/p>\n<ul><li>área = pi × raio²<\/li><li>perímetro = 2 × pi × raio<\/li><\/ul>\n<p>Para elevar ao quadrado, use <code>raio ** 2<\/code>.<\/p>\n<p><strong>Entrada:<\/strong> o raio (decimal).<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Área: 3.14\nPerímetro: 6.28<\/pre>","ini":"\n","sol":"pi = 3.14159\nraio = float(input())\nprint(f\"Área: {pi * raio ** 2:.2f}\")\nprint(f\"Perímetro: {2 * pi * raio:.2f}\")\n","dica":"Crie <code>pi = 3.14159<\/code> no começo do programa e use <code>float(input())<\/code> para o raio.","tests":[{"i":"1","o":"Área: 3.14\nPerímetro: 6.28"},{"i":"2.5","o":"Área: 19.63\nPerímetro: 15.71"},{"i":"10","o":"Área: 314.16\nPerímetro: 62.83"},{"i":"0.5","o":"Área: 0.79\nPerímetro: 3.14"}],"usar":[],"evitar":[]},{"id":"desconto","mod":"entrada","t":"Preço com desconto","n":"Fácil","h":"<p>Leia o preço de um produto e um percentual de desconto. Mostre o valor do desconto e o preço final, com duas casas decimais.<\/p>\n<p><strong>Entrada:<\/strong> o preço (decimal) e o percentual de desconto (inteiro), um por linha.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Desconto: R$ 30.00\nPreço final: R$ 170.00<\/pre>","ini":"\n","sol":"preco = float(input())\npct = int(input())\ndesc = preco * pct / 100\nprint(f\"Desconto: R$ {desc:.2f}\")\nprint(f\"Preço final: R$ {preco - desc:.2f}\")\n","dica":"O desconto é <code>preco * percentual / 100<\/code>. O preço final é o preço menos o desconto.","tests":[{"i":"200\n15","o":"Desconto: R$ 30.00\nPreço final: R$ 170.00"},{"i":"59.90\n10","o":"Desconto: R$ 5.99\nPreço final: R$ 53.91"},{"i":"35\n50","o":"Desconto: R$ 17.50\nPreço final: R$ 17.50"},{"i":"1000\n0","o":"Desconto: R$ 0.00\nPreço final: R$ 1000.00"}],"usar":[],"evitar":[]},{"id":"consumo","mod":"entrada","t":"Consumo do carro","n":"Fácil","h":"<p>Leia a distância percorrida (em km) e a quantidade de combustível gasta (em litros). Mostre o consumo médio em quilômetros por litro, com uma casa decimal.<\/p>\n<p><strong>Entrada:<\/strong> a distância e os litros, um por linha (os dois podem ter casas decimais).<\/p>\n<p><strong>Saída:<\/strong> <code>Consumo: 12.0 km/l<\/code><\/p>","ini":"\n","sol":"km = float(input())\nlitros = float(input())\nprint(f\"Consumo: {km / litros:.1f} km/l\")\n","dica":"Consumo é distância dividida por litros. Formate com <code>:.1f<\/code>.","tests":[{"i":"300\n25","o":"Consumo: 12.0 km/l"},{"i":"450\n38.5","o":"Consumo: 11.7 km/l"},{"i":"123.4\n10","o":"Consumo: 12.3 km/l"}],"usar":[],"evitar":[]},{"id":"par-impar","mod":"condicionais","t":"Par ou ímpar","n":"Fácil","h":"<p>Com <code>if<\/code> e <code>else<\/code> o programa escolhe o que fazer:<\/p>\n<pre class=\"cod\">if condicao:\n    print(\"quando é verdade\")\nelse:\n    print(\"quando é falso\")<\/pre>\n<p>Um número é par quando o resto da divisão por 2 é zero: <code>n % 2 == 0<\/code>.<\/p>\n<p>Leia um inteiro e mostre <code>Par<\/code> ou <code>Ímpar<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\nif n % 2 == 0:\n    print(\"Par\")\nelse:\n    print(\"Ímpar\")\n","dica":"Use <code>==<\/code> (dois sinais de igual) para comparar. Um <code>=<\/code> sozinho guarda um valor numa variável. Não esqueça os dois-pontos no fim do <code>if<\/code> e do <code>else<\/code>.","tests":[{"i":"4","o":"Par"},{"i":"7","o":"Ímpar"},{"i":"0","o":"Par"},{"i":"-3","o":"Ímpar"}],"usar":[],"evitar":[]},{"id":"sinal","mod":"condicionais","t":"Positivo, negativo ou zero","n":"Fácil","h":"<p>Quando há mais de dois caminhos, use <code>elif<\/code> (“senão, se”):<\/p>\n<pre class=\"cod\">if n &gt; 0:\n    ...\nelif n &lt; 0:\n    ...\nelse:\n    ...<\/pre>\n<p>Leia um inteiro e mostre <code>Positivo<\/code>, <code>Negativo<\/code> ou <code>Zero<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\nif n > 0:\n    print(\"Positivo\")\nelif n < 0:\n    print(\"Negativo\")\nelse:\n    print(\"Zero\")\n","dica":"Se não é maior nem menor que zero, só pode ser zero: esse caso vai no <code>else<\/code>.","tests":[{"i":"5","o":"Positivo"},{"i":"-2","o":"Negativo"},{"i":"0","o":"Zero"},{"i":"1000","o":"Positivo"}],"usar":[],"evitar":[]},{"id":"maioridade","mod":"condicionais","t":"Maior de idade","n":"Fácil","h":"<p>Leia a idade de uma pessoa e mostre <code>Maior de idade<\/code> se ela tiver 18 anos ou mais. Caso contrário, mostre <code>Menor de idade<\/code>.<\/p>","ini":"\n","sol":"idade = int(input())\nif idade >= 18:\n    print(\"Maior de idade\")\nelse:\n    print(\"Menor de idade\")\n","dica":"“18 ou mais” em Python é <code>idade &gt;= 18<\/code>. Com <code>&gt;<\/code> sozinho, quem tem exatamente 18 ficaria de fora.","tests":[{"i":"18","o":"Maior de idade"},{"i":"17","o":"Menor de idade"},{"i":"40","o":"Maior de idade"},{"i":"0","o":"Menor de idade"}],"usar":[],"evitar":[]},{"id":"maior-de-dois","mod":"condicionais","t":"O maior de dois","n":"Fácil","h":"<p>Leia dois inteiros e mostre o maior deles. Se forem iguais, mostre <code>Os números são iguais<\/code>.<\/p>","ini":"\n","sol":"a = int(input())\nb = int(input())\nif a > b:\n    print(a)\nelif b > a:\n    print(b)\nelse:\n    print(\"Os números são iguais\")\n","dica":"São três casos: <code>a &gt; b<\/code>, <code>b &gt; a<\/code> e, no <code>else<\/code>, os dois iguais.","tests":[{"i":"3\n9","o":"9"},{"i":"10\n2","o":"10"},{"i":"5\n5","o":"Os números são iguais"},{"i":"-1\n-8","o":"-1"}],"usar":[],"evitar":[]},{"id":"situacao-aluno","mod":"condicionais","t":"Situação do aluno","n":"Fácil","h":"<p>Leia as duas notas de um aluno e calcule a média. Mostre a média com uma casa decimal e, na linha seguinte, a situação:<\/p>\n<ul><li>média <strong>7 ou mais<\/strong>: <code>Aprovado<\/code><\/li><li>média <strong>5 ou mais<\/strong> (e abaixo de 7): <code>Recuperação<\/code><\/li><li>abaixo de 5: <code>Reprovado<\/code><\/li><\/ul>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Média: 7.5\nAprovado<\/pre>","ini":"\n","sol":"n1 = float(input())\nn2 = float(input())\nmedia = (n1 + n2) / 2\nprint(f\"Média: {media:.1f}\")\nif media >= 7:\n    print(\"Aprovado\")\nelif media >= 5:\n    print(\"Recuperação\")\nelse:\n    print(\"Reprovado\")\n","dica":"Teste da maior faixa para a menor: primeiro <code>if media &gt;= 7<\/code>, depois <code>elif media &gt;= 5<\/code>; o resto cai no <code>else<\/code>.","tests":[{"i":"8\n7","o":"Média: 7.5\nAprovado"},{"i":"7\n7","o":"Média: 7.0\nAprovado"},{"i":"5\n5.4","o":"Média: 5.2\nRecuperação"},{"i":"3\n6","o":"Média: 4.5\nReprovado"},{"i":"6.8\n7","o":"Média: 6.9\nRecuperação"},{"i":"10\n10","o":"Média: 10.0\nAprovado"}],"usar":[],"evitar":[]},{"id":"faixa-etaria","mod":"condicionais","t":"Faixa etária","n":"Fácil","h":"<p>Leia uma idade e mostre a faixa etária correspondente:<\/p>\n<ul><li>de 0 a 11: <code>Criança<\/code><\/li><li>de 12 a 17: <code>Adolescente<\/code><\/li><li>de 18 a 59: <code>Adulto<\/code><\/li><li>60 ou mais: <code>Idoso<\/code><\/li><\/ul>","ini":"\n","sol":"idade = int(input())\nif idade < 12:\n    print(\"Criança\")\nelif idade < 18:\n    print(\"Adolescente\")\nelif idade < 60:\n    print(\"Adulto\")\nelse:\n    print(\"Idoso\")\n","dica":"Num <code>if/elif<\/code>, só o primeiro caso verdadeiro roda. Por isso basta testar <code>idade &lt; 12<\/code>, depois <code>idade &lt; 18<\/code>, e assim por diante.","tests":[{"i":"5","o":"Criança"},{"i":"12","o":"Adolescente"},{"i":"17","o":"Adolescente"},{"i":"18","o":"Adulto"},{"i":"59","o":"Adulto"},{"i":"60","o":"Idoso"},{"i":"85","o":"Idoso"}],"usar":[],"evitar":[]},{"id":"maior-de-tres","mod":"condicionais","t":"O maior de três","n":"Médio","h":"<p>Leia três inteiros e mostre o maior deles.<\/p>\n<p>Resolva com <code>if<\/code>, <code>elif<\/code> e <code>else<\/code>, sem usar a função <code>max()<\/code>. Você pode juntar duas comparações com <code>and<\/code>: <code>if a &gt;= b and a &gt;= c:<\/code>.<\/p>","ini":"\n","sol":"a = int(input())\nb = int(input())\nc = int(input())\nif a >= b and a >= c:\n    print(a)\nelif b >= c:\n    print(b)\nelse:\n    print(c)\n","dica":"Se <code>a<\/code> não é o maior, o maior está entre <code>b<\/code> e <code>c<\/code>: aí basta comparar os dois.","tests":[{"i":"1\n2\n3","o":"3"},{"i":"3\n2\n1","o":"3"},{"i":"2\n3\n1","o":"3"},{"i":"5\n5\n2","o":"5"},{"i":"-1\n-5\n-3","o":"-1"}],"usar":[],"evitar":[["\\bmax\\s*\\(","Resolva com if/elif/else, sem usar max()."]]},{"id":"bissexto","mod":"condicionais","t":"Ano bissexto","n":"Médio","h":"<p>Um ano é bissexto quando:<\/p>\n<ul><li>é divisível por 4 <strong>e não<\/strong> é divisível por 100, <strong>ou<\/strong><\/li><li>é divisível por 400.<\/li><\/ul>\n<p>Assim, 2024 é bissexto, 1900 não é, e 2000 é.<\/p>\n<p>Leia um ano e mostre <code>Bissexto<\/code> ou <code>Não é bissexto<\/code>.<\/p>","ini":"\n","sol":"ano = int(input())\nif (ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0:\n    print(\"Bissexto\")\nelse:\n    print(\"Não é bissexto\")\n","dica":"“Divisível por 4” é <code>ano % 4 == 0<\/code>; “não divisível por 100” é <code>ano % 100 != 0<\/code>. Use parênteses para agrupar o <code>and<\/code> antes do <code>or<\/code>.","tests":[{"i":"2024","o":"Bissexto"},{"i":"2023","o":"Não é bissexto"},{"i":"1900","o":"Não é bissexto"},{"i":"2000","o":"Bissexto"},{"i":"2100","o":"Não é bissexto"}],"usar":[],"evitar":[]},{"id":"imc","mod":"condicionais","t":"Calculadora de IMC","n":"Médio","h":"<p>O IMC (índice de massa corporal) é o peso dividido pela altura ao quadrado: <code>peso / altura ** 2<\/code>.<\/p>\n<p>Leia o peso (kg) e a altura (m). Mostre o IMC com duas casas decimais e, na linha seguinte, a classificação:<\/p>\n<ul><li>abaixo de 18.5: <code>Abaixo do peso<\/code><\/li><li>abaixo de 25: <code>Peso normal<\/code><\/li><li>abaixo de 30: <code>Sobrepeso<\/code><\/li><li>30 ou mais: <code>Obesidade<\/code><\/li><\/ul>","ini":"\n","sol":"peso = float(input())\naltura = float(input())\nimc = peso / altura ** 2\nprint(f\"IMC: {imc:.2f}\")\nif imc < 18.5:\n    print(\"Abaixo do peso\")\nelif imc < 25:\n    print(\"Peso normal\")\nelif imc < 30:\n    print(\"Sobrepeso\")\nelse:\n    print(\"Obesidade\")\n","dica":"Calcule o IMC numa variável, mostre com <code>:.2f<\/code> e depois use uma cadeia de <code>if/elif/else<\/code> com <code>&lt;<\/code>.","tests":[{"i":"70\n1.75","o":"IMC: 22.86\nPeso normal"},{"i":"50\n1.70","o":"IMC: 17.30\nAbaixo do peso"},{"i":"85\n1.80","o":"IMC: 26.23\nSobrepeso"},{"i":"110\n1.75","o":"IMC: 35.92\nObesidade"}],"usar":[],"evitar":[]},{"id":"dia-semana","mod":"condicionais","t":"Dia da semana","n":"Fácil","h":"<p>Leia um número de 1 a 7 e mostre o dia da semana correspondente, começando com 1 = <code>Domingo<\/code>:<\/p>\n<p><code>Domingo<\/code>, <code>Segunda-feira<\/code>, <code>Terça-feira<\/code>, <code>Quarta-feira<\/code>, <code>Quinta-feira<\/code>, <code>Sexta-feira<\/code>, <code>Sábado<\/code>.<\/p>\n<p>Se o número estiver fora desse intervalo, mostre <code>Dia inválido<\/code>.<\/p>","ini":"\n","sol":"d = int(input())\nif d == 1:\n    print(\"Domingo\")\nelif d == 2:\n    print(\"Segunda-feira\")\nelif d == 3:\n    print(\"Terça-feira\")\nelif d == 4:\n    print(\"Quarta-feira\")\nelif d == 5:\n    print(\"Quinta-feira\")\nelif d == 6:\n    print(\"Sexta-feira\")\nelif d == 7:\n    print(\"Sábado\")\nelse:\n    print(\"Dia inválido\")\n","dica":"Um <code>if<\/code> para o 1, um <code>elif<\/code> para cada outro dia e um <code>else<\/code> para os números inválidos.","tests":[{"i":"1","o":"Domingo"},{"i":"4","o":"Quarta-feira"},{"i":"7","o":"Sábado"},{"i":"0","o":"Dia inválido"},{"i":"9","o":"Dia inválido"}],"usar":[],"evitar":[]},{"id":"calculadora","mod":"condicionais","t":"Calculadora simples","n":"Médio","h":"<p>Leia um número inteiro, uma operação (<code>+<\/code>, <code>-<\/code>, <code>*<\/code> ou <code>/<\/code>) e outro número inteiro, um em cada linha. Mostre o resultado da operação.<\/p>\n<ul><li>Na divisão, mostre o resultado com duas casas decimais.<\/li><li>Se for divisão por zero, mostre <code>Erro: divisão por zero<\/code>.<\/li><li>Se a operação não for uma das quatro, mostre <code>Operação inválida<\/code>.<\/li><\/ul>","ini":"\n","sol":"a = int(input())\nop = input()\nb = int(input())\nif op == \"+\":\n    print(a + b)\nelif op == \"-\":\n    print(a - b)\nelif op == \"*\":\n    print(a * b)\nelif op == \"/\":\n    if b == 0:\n        print(\"Erro: divisão por zero\")\n    else:\n        print(f\"{a / b:.2f}\")\nelse:\n    print(\"Operação inválida\")\n","dica":"A operação é texto, então compare com aspas: <code>if op == \"+\":<\/code>. Dentro do bloco da divisão, use outro <code>if<\/code> para tratar o zero.","tests":[{"i":"8\n+\n5","o":"13"},{"i":"8\n-\n10","o":"-2"},{"i":"6\n*\n7","o":"42"},{"i":"10\n/\n3","o":"3.33"},{"i":"5\n/\n0","o":"Erro: divisão por zero"},{"i":"2\n^\n3","o":"Operação inválida"}],"usar":[],"evitar":[]},{"id":"triangulo","mod":"condicionais","t":"Tipo de triângulo","n":"Difícil","h":"<p>Três medidas só formam um triângulo se <strong>cada lado for menor que a soma dos outros dois<\/strong>.<\/p>\n<p>Leia três inteiros (os lados) e mostre:<\/p>\n<ul><li><code>Não forma triângulo<\/code>, se a regra acima falhar<\/li><li><code>Equilátero<\/code>, se os três lados forem iguais<\/li><li><code>Isósceles<\/code>, se exatamente dois lados forem iguais<\/li><li><code>Escaleno<\/code>, se os três forem diferentes<\/li><\/ul>","ini":"\n","sol":"a = int(input())\nb = int(input())\nc = int(input())\nif a >= b + c or b >= a + c or c >= a + b:\n    print(\"Não forma triângulo\")\nelif a == b and b == c:\n    print(\"Equilátero\")\nelif a == b or b == c or a == c:\n    print(\"Isósceles\")\nelse:\n    print(\"Escaleno\")\n","dica":"Teste primeiro se NÃO forma triângulo: basta um lado ser maior ou igual à soma dos outros dois (<code>a &gt;= b + c or ...<\/code>). Depois verifique o equilátero antes do isósceles.","tests":[{"i":"3\n3\n3","o":"Equilátero"},{"i":"3\n3\n5","o":"Isósceles"},{"i":"3\n4\n5","o":"Escaleno"},{"i":"1\n2\n10","o":"Não forma triângulo"},{"i":"5\n3\n3","o":"Isósceles"},{"i":"2\n2\n4","o":"Não forma triângulo"}],"usar":[],"evitar":[]},{"id":"login","mod":"condicionais","t":"Tela de login","n":"Médio","h":"<p>O sistema tem um único usuário, <code>admin<\/code>, com a senha <code>python123<\/code>.<\/p>\n<p>Leia o usuário e a senha, um em cada linha, e mostre:<\/p>\n<ul><li><code>Acesso liberado<\/code>, se os dois estiverem certos<\/li><li><code>Senha incorreta<\/code>, se o usuário estiver certo mas a senha não<\/li><li><code>Usuário não encontrado<\/code>, se o usuário estiver errado<\/li><\/ul>","ini":"\n","sol":"usuario = input()\nsenha = input()\nif usuario == \"admin\":\n    if senha == \"python123\":\n        print(\"Acesso liberado\")\n    else:\n        print(\"Senha incorreta\")\nelse:\n    print(\"Usuário não encontrado\")\n","dica":"Comece pelo usuário: <code>if usuario == \"admin\":<\/code> e, dentro dele, outro <code>if<\/code> para a senha. Lembre que <code>\"Admin\"<\/code> e <code>\"admin\"<\/code> são textos diferentes.","tests":[{"i":"admin\npython123","o":"Acesso liberado"},{"i":"admin\n123456","o":"Senha incorreta"},{"i":"root\npython123","o":"Usuário não encontrado"},{"i":"Admin\npython123","o":"Usuário não encontrado"}],"usar":[],"evitar":[]},{"id":"desconto-progressivo","mod":"condicionais","t":"Desconto progressivo","n":"Médio","h":"<p>Uma loja dá desconto conforme o valor da compra:<\/p>\n<ul><li>R$ 500 ou mais: 15%<\/li><li>R$ 200 ou mais: 10%<\/li><li>R$ 100 ou mais: 5%<\/li><li>abaixo de R$ 100: sem desconto (0%)<\/li><\/ul>\n<p>Leia o valor da compra e mostre o percentual de desconto e o total a pagar, com duas casas decimais.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Desconto: 10%\nTotal: R$ 225.00<\/pre>","ini":"\n","sol":"valor = float(input())\nif valor >= 500:\n    pct = 15\nelif valor >= 200:\n    pct = 10\nelif valor >= 100:\n    pct = 5\nelse:\n    pct = 0\ntotal = valor - valor * pct / 100\nprint(f\"Desconto: {pct}%\")\nprint(f\"Total: R$ {total:.2f}\")\n","dica":"Use o <code>if/elif/else<\/code> só para escolher o percentual numa variável. A conta e os <code>print<\/code> vêm depois, uma vez só.","tests":[{"i":"250","o":"Desconto: 10%\nTotal: R$ 225.00"},{"i":"600","o":"Desconto: 15%\nTotal: R$ 510.00"},{"i":"150","o":"Desconto: 5%\nTotal: R$ 142.50"},{"i":"99.90","o":"Desconto: 0%\nTotal: R$ 99.90"},{"i":"500","o":"Desconto: 15%\nTotal: R$ 425.00"},{"i":"200","o":"Desconto: 10%\nTotal: R$ 180.00"}],"usar":[],"evitar":[]},{"id":"fizzbuzz-um","mod":"condicionais","t":"Fizz, Buzz ou FizzBuzz","n":"Médio","h":"<p>Leia um inteiro e mostre:<\/p>\n<ul><li><code>FizzBuzz<\/code>, se ele for divisível por 3 <strong>e<\/strong> por 5<\/li><li><code>Fizz<\/code>, se for divisível só por 3<\/li><li><code>Buzz<\/code>, se for divisível só por 5<\/li><li>o próprio número, nos outros casos<\/li><\/ul>","ini":"\n","sol":"n = int(input())\nif n % 3 == 0 and n % 5 == 0:\n    print(\"FizzBuzz\")\nelif n % 3 == 0:\n    print(\"Fizz\")\nelif n % 5 == 0:\n    print(\"Buzz\")\nelse:\n    print(n)\n","dica":"A ordem importa: teste primeiro o caso de 3 <strong>e<\/strong> 5. Se testar o 3 antes, o 15 vira só “Fizz”.","tests":[{"i":"15","o":"FizzBuzz"},{"i":"9","o":"Fizz"},{"i":"10","o":"Buzz"},{"i":"7","o":"7"},{"i":"45","o":"FizzBuzz"}],"usar":[],"evitar":[]},{"id":"vogal","mod":"condicionais","t":"Vogal ou consoante","n":"Fácil","h":"<p>O operador <code>in<\/code> verifica se um texto está dentro de outro: <code>\"a\" in \"casa\"<\/code> é <code>True<\/code>.<\/p>\n<p>Leia <strong>uma letra<\/strong> (sem acento) e mostre <code>Vogal<\/code> ou <code>Consoante<\/code>. A letra pode vir maiúscula ou minúscula: <code>letra.lower()<\/code> converte para minúscula.<\/p>","ini":"\n","sol":"letra = input().lower()\nif letra in \"aeiou\":\n    print(\"Vogal\")\nelse:\n    print(\"Consoante\")\n","dica":"Converta para minúscula e teste <code>if letra in \"aeiou\":<\/code>.","tests":[{"i":"a","o":"Vogal"},{"i":"b","o":"Consoante"},{"i":"E","o":"Vogal"},{"i":"z","o":"Consoante"},{"i":"U","o":"Vogal"}],"usar":[],"evitar":[]},{"id":"primeira-lista","mod":"listas","t":"Minha primeira lista","n":"Fácil","h":"<p>Uma lista guarda vários valores em ordem, entre colchetes: <code>numeros = [10, 20, 30]<\/code>. Cada item tem uma posição (índice), começando em <code>0<\/code>.<\/p>\n<p>Crie uma lista chamada <code>cores<\/code> com os textos <code>vermelho<\/code>, <code>verde<\/code> e <code>azul<\/code>, nessa ordem. Depois mostre, uma por linha:<\/p>\n<ul><li>a lista inteira<\/li><li>o primeiro item<\/li><li>a quantidade de itens, usando <code>len()<\/code><\/li><\/ul>","ini":"# Crie a lista cores\n","sol":"cores = [\"vermelho\", \"verde\", \"azul\"]\nprint(cores)\nprint(cores[0])\nprint(len(cores))\n","dica":"O primeiro item é <code>cores[0]<\/code>. <code>print(cores)<\/code> mostra a lista com colchetes e aspas simples, do jeito que o Python escreve listas.","tests":[{"i":"","o":"['vermelho', 'verde', 'azul']\nvermelho\n3"}],"usar":[["\\[\\s*0\\s*\\]","Mostre o primeiro item pela posição: cores[0]."],["\\blen\\s*\\(","Use len() para contar os itens."]],"evitar":[]},{"id":"primeiro-ultimo","mod":"listas","t":"Primeiro e último","n":"Fácil","h":"<p><code>input().split()<\/code> lê uma linha e separa as palavras numa lista:<\/p>\n<pre class=\"cod\">palavras = input().split()   # \"sol lua mar\" vira ['sol', 'lua', 'mar']<\/pre>\n<p>Mostre a primeira palavra, a última e o total de palavras. A última posição pode ser acessada com o índice <code>-1<\/code>.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Primeiro: maçã\nÚltimo: uva\nTotal: 3<\/pre>","ini":"palavras = input().split()\n\n# Mostre o primeiro, o último e o total\n","sol":"palavras = input().split()\nprint(f\"Primeiro: {palavras[0]}\")\nprint(f\"Último: {palavras[-1]}\")\nprint(f\"Total: {len(palavras)}\")\n","dica":"<code>palavras[0]<\/code> é a primeira, <code>palavras[-1]<\/code> é a última e <code>len(palavras)<\/code> é o total.","tests":[{"i":"maçã banana uva","o":"Primeiro: maçã\nÚltimo: uva\nTotal: 3"},{"i":"python","o":"Primeiro: python\nÚltimo: python\nTotal: 1"},{"i":"a b c d e f","o":"Primeiro: a\nÚltimo: f\nTotal: 6"}],"usar":[],"evitar":[]},{"id":"soma-media-lista","mod":"listas","t":"Soma e média da lista","n":"Fácil","h":"<p>A linha já pronta no editor lê vários números na mesma linha e converte cada um para <code>int<\/code>:<\/p>\n<pre class=\"cod\">numeros = [int(x) for x in input().split()]<\/pre>\n<p>Mostre a soma, a quantidade e a média dos números (com duas casas decimais). Use as funções <code>sum()<\/code> e <code>len()<\/code>.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Soma: 10\nQuantidade: 4\nMédia: 2.50<\/pre>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\nprint(f\"Soma: {sum(numeros)}\")\nprint(f\"Quantidade: {len(numeros)}\")\nprint(f\"Média: {sum(numeros) / len(numeros):.2f}\")\n","dica":"A média é <code>sum(numeros) / len(numeros)<\/code>. Formate com <code>:.2f<\/code>.","tests":[{"i":"1 2 3 4","o":"Soma: 10\nQuantidade: 4\nMédia: 2.50"},{"i":"10","o":"Soma: 10\nQuantidade: 1\nMédia: 10.00"},{"i":"5 -5 7 3 2","o":"Soma: 12\nQuantidade: 5\nMédia: 2.40"},{"i":"100 200 300","o":"Soma: 600\nQuantidade: 3\nMédia: 200.00"}],"usar":[],"evitar":[]},{"id":"maior-menor","mod":"listas","t":"Maior e menor","n":"Fácil","h":"<p>Leia uma lista de inteiros e mostre o maior valor, o menor valor e a diferença entre eles. Use <code>max()<\/code> e <code>min()<\/code>.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Maior: 9\nMenor: 1\nDiferença: 8<\/pre>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\nprint(f\"Maior: {max(numeros)}\")\nprint(f\"Menor: {min(numeros)}\")\nprint(f\"Diferença: {max(numeros) - min(numeros)}\")\n","dica":"<code>max(numeros)<\/code> e <code>min(numeros)<\/code> devolvem o maior e o menor. A diferença é um menos o outro.","tests":[{"i":"4 9 1 7","o":"Maior: 9\nMenor: 1\nDiferença: 8"},{"i":"5","o":"Maior: 5\nMenor: 5\nDiferença: 0"},{"i":"-3 -10 0 8","o":"Maior: 8\nMenor: -10\nDiferença: 18"},{"i":"2 2 2","o":"Maior: 2\nMenor: 2\nDiferença: 0"}],"usar":[],"evitar":[]},{"id":"lista-compras","mod":"listas","t":"Lista de compras","n":"Fácil","h":"<p>O método <code>append()<\/code> adiciona um item no fim da lista: <code>lista.append(\"novo\")<\/code>.<\/p>\n<p>Leia o nome de um produto, adicione-o à lista <code>compras<\/code> e mostre a lista atualizada e a quantidade de itens.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">['arroz', 'feijão', 'café']\nItens: 3<\/pre>","ini":"compras = [\"arroz\", \"feijão\"]\n\n# Leia um produto e adicione à lista\n","sol":"compras = [\"arroz\", \"feijão\"]\nproduto = input()\ncompras.append(produto)\nprint(compras)\nprint(f\"Itens: {len(compras)}\")\n","dica":"<code>compras.append(produto)<\/code> muda a própria lista; não precisa de <code>compras = ...<\/code>. Depois, <code>print(compras)<\/code>.","tests":[{"i":"café","o":"['arroz', 'feijão', 'café']\nItens: 3"},{"i":"óleo de soja","o":"['arroz', 'feijão', 'óleo de soja']\nItens: 3"},{"i":"sal","o":"['arroz', 'feijão', 'sal']\nItens: 3"}],"usar":[["\\.append\\s*\\(","Use o método append() para adicionar o item."]],"evitar":[]},{"id":"convidados","mod":"listas","t":"Lista de convidados","n":"Fácil","h":"<p>O operador <code>in<\/code> também funciona com listas: <code>\"Ana\" in convidados<\/code> é <code>True<\/code> se <code>Ana<\/code> estiver na lista.<\/p>\n<p>Leia um nome e diga se a pessoa pode entrar na festa.<\/p>\n<p><strong>Saída:<\/strong> <code>Pode entrar, Ana!<\/code> ou <code>Desculpe, Zeca, seu nome não está na lista.<\/code><\/p>","ini":"convidados = [\"Ana\", \"Bruno\", \"Carla\", \"Diego\", \"Elisa\"]\n","sol":"convidados = [\"Ana\", \"Bruno\", \"Carla\", \"Diego\", \"Elisa\"]\nnome = input()\nif nome in convidados:\n    print(f\"Pode entrar, {nome}!\")\nelse:\n    print(f\"Desculpe, {nome}, seu nome não está na lista.\")\n","dica":"<code>if nome in convidados:<\/code> resolve. Não precisa de loop.","tests":[{"i":"Ana","o":"Pode entrar, Ana!"},{"i":"Zeca","o":"Desculpe, Zeca, seu nome não está na lista."},{"i":"Elisa","o":"Pode entrar, Elisa!"},{"i":"Bruna","o":"Desculpe, Bruna, seu nome não está na lista."}],"usar":[],"evitar":[]},{"id":"ordenar","mod":"listas","t":"Ordenando números","n":"Fácil","h":"<p><code>sorted(lista)<\/code> devolve uma nova lista em ordem crescente. Com <code>sorted(lista, reverse=True)<\/code>, a ordem fica decrescente.<\/p>\n<p>Leia uma lista de inteiros e mostre a lista em ordem crescente e, na linha seguinte, em ordem decrescente.<\/p>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\nprint(sorted(numeros))\nprint(sorted(numeros, reverse=True))\n","dica":"<code>print(sorted(numeros))<\/code> mostra a lista ordenada já com colchetes.","tests":[{"i":"5 2 9 1","o":"[1, 2, 5, 9]\n[9, 5, 2, 1]"},{"i":"3 3 1","o":"[1, 3, 3]\n[3, 3, 1]"},{"i":"-2 0 -7 4","o":"[-7, -2, 0, 4]\n[4, 0, -2, -7]"}],"usar":[],"evitar":[]},{"id":"fatias","mod":"listas","t":"Fatiando listas","n":"Médio","h":"<p>Uma <strong>fatia<\/strong> pega um pedaço da lista: <code>lista[inicio:fim]<\/code> vai do índice <code>inicio<\/code> até <code>fim - 1<\/code>. Omitir um dos lados significa “desde o começo” ou “até o fim”, e um terceiro número define o passo.<\/p>\n<p>Leia uma lista com pelo menos 4 inteiros e mostre os três primeiros, os dois últimos e a lista invertida:<\/p>\n<pre class=\"saida\">Três primeiros: [8, 3, 5]\nDois últimos: [1, 9]\nInvertida: [9, 1, 5, 3, 8]<\/pre>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\nprint(f\"Três primeiros: {numeros[:3]}\")\nprint(f\"Dois últimos: {numeros[-2:]}\")\nprint(f\"Invertida: {numeros[::-1]}\")\n","dica":"<code>numeros[:3]<\/code> pega os três primeiros, <code>numeros[-2:]<\/code> os dois últimos, e <code>numeros[::-1]<\/code> anda com passo -1, de trás para frente.","tests":[{"i":"8 3 5 1 9","o":"Três primeiros: [8, 3, 5]\nDois últimos: [1, 9]\nInvertida: [9, 1, 5, 3, 8]"},{"i":"1 2 3 4","o":"Três primeiros: [1, 2, 3]\nDois últimos: [3, 4]\nInvertida: [4, 3, 2, 1]"},{"i":"10 20 30 40 50 60 70","o":"Três primeiros: [10, 20, 30]\nDois últimos: [60, 70]\nInvertida: [70, 60, 50, 40, 30, 20, 10]"}],"usar":[["\\[[^\\]]*:[^\\]]*\\]","Use fatias, como numeros[:3]."]],"evitar":[]},{"id":"remover","mod":"listas","t":"Removendo um item","n":"Médio","h":"<p><code>lista.remove(valor)<\/code> apaga a <strong>primeira<\/strong> ocorrência do valor. Se o valor não existir, o Python dá erro, por isso verifique antes com <code>in<\/code>.<\/p>\n<p>Leia uma lista de palavras (primeira linha) e uma palavra para remover (segunda linha). Se a palavra estiver na lista, remova e mostre a lista. Se não estiver, mostre <code>estrela não está na lista<\/code>, com a palavra lida.<\/p>","ini":"palavras = input().split()\nalvo = input()\n","sol":"palavras = input().split()\nalvo = input()\nif alvo in palavras:\n    palavras.remove(alvo)\n    print(palavras)\nelse:\n    print(f\"{alvo} não está na lista\")\n","dica":"<code>if alvo in palavras:<\/code> antes de <code>palavras.remove(alvo)<\/code> evita o erro.","tests":[{"i":"pão leite ovo\nleite","o":"['pão', 'ovo']"},{"i":"a b a c\na","o":"['b', 'a', 'c']"},{"i":"sol lua\nestrela","o":"estrela não está na lista"}],"usar":[["\\.remove\\s*\\(","Use o método remove()."]],"evitar":[]},{"id":"posicao","mod":"listas","t":"Onde está?","n":"Médio","h":"<p><code>lista.index(valor)<\/code> devolve a posição da primeira ocorrência do valor, contando a partir de 0.<\/p>\n<p>Leia uma lista de palavras e, na linha seguinte, uma palavra para procurar. Mostre <code>gato está na posição 2<\/code> ou, se não existir, <code>gato não encontrado<\/code>.<\/p>","ini":"palavras = input().split()\nalvo = input()\n","sol":"palavras = input().split()\nalvo = input()\nif alvo in palavras:\n    print(f\"{alvo} está na posição {palavras.index(alvo)}\")\nelse:\n    print(f\"{alvo} não encontrado\")\n","dica":"Como em <code>remove()<\/code>, chamar <code>index()<\/code> com um valor que não existe dá erro. Teste com <code>in<\/code> primeiro.","tests":[{"i":"cão peixe gato\ngato","o":"gato está na posição 2"},{"i":"sol lua sol\nsol","o":"sol está na posição 0"},{"i":"um dois\ntrês","o":"três não encontrado"},{"i":"a b c d e\ne","o":"e está na posição 4"}],"usar":[],"evitar":[]},{"id":"ocorrencias","mod":"listas","t":"Contando ocorrências","n":"Fácil","h":"<p><code>lista.count(valor)<\/code> conta quantas vezes o valor aparece na lista.<\/p>\n<p>Leia uma lista de inteiros e, na linha seguinte, um número. Mostre quantas vezes ele aparece:<\/p>\n<pre class=\"saida\">O número 2 aparece 3 vez(es).<\/pre>","ini":"numeros = [int(x) for x in input().split()]\nalvo = int(input())\n","sol":"numeros = [int(x) for x in input().split()]\nalvo = int(input())\nprint(f\"O número {alvo} aparece {numeros.count(alvo)} vez(es).\")\n","dica":"<code>numeros.count(alvo)<\/code> já dá a resposta. Confira se o <code>alvo<\/code> também foi convertido com <code>int()<\/code>.","tests":[{"i":"1 2 2 3 2\n2","o":"O número 2 aparece 3 vez(es)."},{"i":"5 6 7\n9","o":"O número 9 aparece 0 vez(es)."},{"i":"4 4 4 4\n4","o":"O número 4 aparece 4 vez(es)."}],"usar":[],"evitar":[]},{"id":"juntar","mod":"listas","t":"Juntando palavras","n":"Médio","h":"<p>O método <code>join()<\/code> faz o contrário do <code>split()<\/code>: junta uma lista de textos usando um separador.<\/p>\n<pre class=\"cod\">\" + \".join([\"a\", \"b\", \"c\"])   # \"a + b + c\"<\/pre>\n<p>Leia uma lista de palavras e mostre todas juntas, separadas por <code> - <\/code>, e depois a quantidade de palavras.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">maçã - banana - uva\nTotal: 3<\/pre>","ini":"\n","sol":"palavras = input().split()\nprint(\" - \".join(palavras))\nprint(f\"Total: {len(palavras)}\")\n","dica":"O separador vem antes do ponto: <code>\" - \".join(palavras)<\/code>.","tests":[{"i":"maçã banana uva","o":"maçã - banana - uva\nTotal: 3"},{"i":"um dois três quatro","o":"um - dois - três - quatro\nTotal: 4"},{"i":"olá","o":"olá\nTotal: 1"}],"usar":[["\\.join\\s*\\(","Use o método join()."]],"evitar":[]},{"id":"fila-banco","mod":"listas","t":"Fila do banco","n":"Médio","h":"<p>Além de <code>append()<\/code>, as listas têm:<\/p>\n<ul><li><code>lista.insert(0, valor)<\/code>: coloca o valor na frente de todos (posição 0)<\/li><li><code>lista.pop(0)<\/code>: tira o primeiro item da lista e devolve esse item<\/li><\/ul>\n<p>A fila do banco começa com <code>[\"Ana\", \"Bia\", \"Caio\"]<\/code>. Leia o nome de um cliente <strong>prioritário<\/strong>, que vai para o início da fila, e depois o de um cliente comum, que vai para o fim. Em seguida, o caixa chama o primeiro da fila.<\/p>\n<p>Mostre quem foi atendido e como ficou a fila:<\/p>\n<pre class=\"saida\">Atendido: Dona Rosa\n['Ana', 'Bia', 'Caio', 'Edu']<\/pre>","ini":"fila = [\"Ana\", \"Bia\", \"Caio\"]\n","sol":"fila = [\"Ana\", \"Bia\", \"Caio\"]\nprioritario = input()\ncomum = input()\nfila.insert(0, prioritario)\nfila.append(comum)\natendido = fila.pop(0)\nprint(f\"Atendido: {atendido}\")\nprint(fila)\n","dica":"Guarde o que o <code>pop(0)<\/code> devolve numa variável: <code>atendido = fila.pop(0)<\/code>.","tests":[{"i":"Dona Rosa\nEdu","o":"Atendido: Dona Rosa\n['Ana', 'Bia', 'Caio', 'Edu']"},{"i":"Seu João\nLia","o":"Atendido: Seu João\n['Ana', 'Bia', 'Caio', 'Lia']"}],"usar":[["\\.insert\\s*\\(","Use insert() para o cliente prioritário."],["\\.pop\\s*\\(","Use pop(0) para chamar o primeiro da fila."]],"evitar":[]},{"id":"segundo-maior","mod":"listas","t":"O segundo maior","n":"Difícil","h":"<p>Leia uma lista de inteiros (com pelo menos dois valores diferentes) e mostre o <strong>segundo maior valor distinto<\/strong>. Em <code>4 9 2 9 7<\/code>, o maior é 9 e o segundo maior é 7: o outro 9 não conta.<\/p>\n<p>Ferramentas úteis: <code>set(lista)<\/code> remove os repetidos, e <code>sorted()<\/code> ordena.<\/p>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\nunicos = sorted(set(numeros))\nprint(unicos[-2])\n","dica":"<code>sorted(set(numeros))<\/code> dá os valores sem repetição, em ordem crescente. O segundo maior fica na posição <code>-2<\/code>.","tests":[{"i":"4 9 2 9 7","o":"7"},{"i":"1 2","o":"1"},{"i":"5 5 3","o":"3"},{"i":"-1 -7 -3","o":"-3"}],"usar":[],"evitar":[]},{"id":"contar","mod":"loops","t":"Contando até N","n":"Fácil","h":"<p>O <code>for<\/code> repete um bloco para cada valor de uma sequência. <code>range(1, n + 1)<\/code> gera os números de 1 até <code>n<\/code>:<\/p>\n<pre class=\"cod\">for i in range(1, 4):\n    print(i)      # mostra 1, 2 e 3<\/pre>\n<p>Leia um inteiro <code>n<\/code> e mostre os números de 1 até <code>n<\/code>, um por linha.<\/p>","ini":"\n","sol":"n = int(input())\nfor i in range(1, n + 1):\n    print(i)\n","dica":"O <code>range<\/code> para <strong>antes<\/strong> do segundo número. Para incluir o <code>n<\/code>, use <code>range(1, n + 1)<\/code>.","tests":[{"i":"5","o":"1\n2\n3\n4\n5"},{"i":"1","o":"1"},{"i":"10","o":"1\n2\n3\n4\n5\n6\n7\n8\n9\n10"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"regressiva","mod":"loops","t":"Contagem regressiva","n":"Fácil","h":"<p>O <code>range<\/code> aceita um terceiro valor, o passo. Com passo <code>-1<\/code>, ele conta para trás: <code>range(5, 0, -1)<\/code> gera 5, 4, 3, 2, 1.<\/p>\n<p>Leia <code>n<\/code>, mostre a contagem de <code>n<\/code> até 1 (um número por linha) e, no fim, <code>Fogo!<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\nfor i in range(n, 0, -1):\n    print(i)\nprint(\"Fogo!\")\n","dica":"O <code>print(\"Fogo!\")<\/code> fica fora do loop, sem recuo. Se ficar dentro, aparece a cada volta.","tests":[{"i":"5","o":"5\n4\n3\n2\n1\nFogo!"},{"i":"3","o":"3\n2\n1\nFogo!"},{"i":"1","o":"1\nFogo!"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"tabuada","mod":"loops","t":"Tabuada","n":"Fácil","h":"<p>Leia um inteiro <code>n<\/code> e mostre a tabuada dele, de 1 a 10:<\/p>\n<pre class=\"cod\">7 x 1 = 7\n7 x 2 = 14\n...\n7 x 10 = 70<\/pre>","ini":"\n","sol":"n = int(input())\nfor i in range(1, 11):\n    print(f\"{n} x {i} = {n * i}\")\n","dica":"<code>for i in range(1, 11):<\/code> e, dentro, <code>print(f\"{n} x {i} = {n * i}\")<\/code>.","tests":[{"i":"7","o":"7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70"},{"i":"1","o":"1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3\n1 x 4 = 4\n1 x 5 = 5\n1 x 6 = 6\n1 x 7 = 7\n1 x 8 = 8\n1 x 9 = 9\n1 x 10 = 10"},{"i":"12","o":"12 x 1 = 12\n12 x 2 = 24\n12 x 3 = 36\n12 x 4 = 48\n12 x 5 = 60\n12 x 6 = 72\n12 x 7 = 84\n12 x 8 = 96\n12 x 9 = 108\n12 x 10 = 120"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"soma-ate-n","mod":"loops","t":"Soma de 1 até N","n":"Fácil","h":"<p>Um <strong>acumulador<\/strong> é uma variável que começa em zero e vai somando valores dentro do loop:<\/p>\n<pre class=\"cod\">total = 0\nfor i in ...:\n    total = total + i<\/pre>\n<p>Leia <code>n<\/code> e mostre a soma de todos os inteiros de 1 até <code>n<\/code>, no formato <code>Soma: 55<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\ntotal = 0\nfor i in range(1, n + 1):\n    total = total + i\nprint(f\"Soma: {total}\")\n","dica":"Crie <code>total = 0<\/code> antes do loop e mostre o resultado depois dele, sem recuo.","tests":[{"i":"10","o":"Soma: 55"},{"i":"1","o":"Soma: 1"},{"i":"100","o":"Soma: 5050"},{"i":"0","o":"Soma: 0"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[["\\bsum\\s*\\(","Use um acumulador dentro do loop, sem sum()."]]},{"id":"pares","mod":"loops","t":"Números pares","n":"Fácil","h":"<p>Leia <code>n<\/code> e mostre, <strong>na mesma linha<\/strong> e separados por espaço, todos os números pares de 2 até <code>n<\/code>.<\/p>\n<p>Para não pular linha a cada <code>print<\/code>, use <code>end<\/code>: <code>print(i, end=\" \")<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\nfor i in range(2, n + 1, 2):\n    print(i, end=\" \")\n","dica":"<code>range(2, n + 1, 2)<\/code> já gera só os pares. Outra opção: percorrer todos e testar <code>i % 2 == 0<\/code>.","tests":[{"i":"10","o":"2 4 6 8 10"},{"i":"7","o":"2 4 6"},{"i":"2","o":"2"},{"i":"15","o":"2 4 6 8 10 12 14"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"fatorial","mod":"loops","t":"Fatorial","n":"Médio","h":"<p>O fatorial de <code>n<\/code> (escrito <code>n!<\/code>) é o produto de todos os inteiros de 1 até <code>n<\/code>. Por exemplo, <code>5! = 5 × 4 × 3 × 2 × 1 = 120<\/code>. Por definição, <code>0! = 1<\/code>.<\/p>\n<p>Leia <code>n<\/code> e mostre o resultado no formato <code>5! = 120<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\nfat = 1\nfor i in range(1, n + 1):\n    fat = fat * i\nprint(f\"{n}! = {fat}\")\n","dica":"Comece o acumulador em 1 (não em 0, senão tudo vira zero) e multiplique: <code>fat = fat * i<\/code>.","tests":[{"i":"5","o":"5! = 120"},{"i":"0","o":"0! = 1"},{"i":"1","o":"1! = 1"},{"i":"10","o":"10! = 3628800"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[["factorial","Calcule com um loop, sem math.factorial."]]},{"id":"soma-ate-zero","mod":"loops","t":"Soma até o zero","n":"Médio","h":"<p>O <code>while<\/code> repete enquanto uma condição for verdadeira. É o loop certo quando você não sabe quantas vezes vai repetir.<\/p>\n<p>Leia números inteiros, um por linha, até aparecer um <code>0<\/code>. O zero só marca o fim e não conta. Mostre a soma e a quantidade de números lidos:<\/p>\n<pre class=\"saida\">Soma: 10\nQuantidade: 3<\/pre>","ini":"\n","sol":"total = 0\nqtd = 0\nn = int(input())\nwhile n != 0:\n    total = total + n\n    qtd = qtd + 1\n    n = int(input())\nprint(f\"Soma: {total}\")\nprint(f\"Quantidade: {qtd}\")\n","dica":"Leia o primeiro número antes do loop. Dentro de <code>while n != 0:<\/code>, some, conte e leia o próximo número no fim do bloco.","tests":[{"i":"5\n3\n2\n0","o":"Soma: 10\nQuantidade: 3"},{"i":"0","o":"Soma: 0\nQuantidade: 0"},{"i":"-4\n10\n0","o":"Soma: 6\nQuantidade: 2"},{"i":"1\n1\n1\n1\n1\n0","o":"Soma: 5\nQuantidade: 5"}],"usar":[["\\bwhile\\b","Use um loop while."]],"evitar":[]},{"id":"senha","mod":"loops","t":"Tentativas de senha","n":"Médio","h":"<p>A senha correta é <code>python123<\/code>. Leia tentativas, uma por linha, até o usuário acertar. A cada tentativa errada, mostre <code>Senha incorreta<\/code>. Quando ele acertar, mostre quantas tentativas usou:<\/p>\n<pre class=\"saida\">Senha incorreta\nSenha incorreta\nAcesso liberado após 3 tentativas.<\/pre>\n<p>Se acertar de primeira, a mensagem é <code>Acesso liberado após 1 tentativa.<\/code>, no singular.<\/p>","ini":"\n","sol":"tentativas = 1\nsenha = input()\nwhile senha != \"python123\":\n    print(\"Senha incorreta\")\n    senha = input()\n    tentativas = tentativas + 1\nif tentativas == 1:\n    print(\"Acesso liberado após 1 tentativa.\")\nelse:\n    print(f\"Acesso liberado após {tentativas} tentativas.\")\n","dica":"Leia a primeira tentativa antes do <code>while senha != \"python123\":<\/code> e conte cada leitura. O singular e o plural se resolvem com um <code>if<\/code> depois do loop.","tests":[{"i":"abc\n123\npython123","o":"Senha incorreta\nSenha incorreta\nAcesso liberado após 3 tentativas."},{"i":"python123","o":"Acesso liberado após 1 tentativa."},{"i":"Python123\npython 123\nPYTHON123\npython123","o":"Senha incorreta\nSenha incorreta\nSenha incorreta\nAcesso liberado após 4 tentativas."}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"media-n","mod":"loops","t":"Média de N notas","n":"Médio","h":"<p>Leia primeiro a quantidade <code>n<\/code> de notas e depois as <code>n<\/code> notas, uma por linha. Mostre a média com duas casas decimais: <code>Média: 8.00<\/code>.<\/p>\n<p>Repare que aqui o <code>input()<\/code> fica <strong>dentro<\/strong> do loop.<\/p>","ini":"\n","sol":"n = int(input())\ntotal = 0\nfor i in range(n):\n    total = total + float(input())\nprint(f\"Média: {total / n:.2f}\")\n","dica":"<code>for i in range(n):<\/code> repete <code>n<\/code> vezes. A cada volta, leia uma nota com <code>float(input())<\/code> e some no acumulador.","tests":[{"i":"3\n7\n8\n9","o":"Média: 8.00"},{"i":"1\n5.5","o":"Média: 5.50"},{"i":"4\n10\n0\n6.5\n7","o":"Média: 5.88"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"pares-impares","mod":"loops","t":"Pares e ímpares","n":"Fácil","h":"<p>O <code>for<\/code> também percorre os itens de uma lista diretamente:<\/p>\n<pre class=\"cod\">for n in numeros:\n    ...<\/pre>\n<p>Leia uma lista de inteiros e conte quantos são pares e quantos são ímpares.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Pares: 3\nÍmpares: 2<\/pre>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\npares = 0\nimpares = 0\nfor n in numeros:\n    if n % 2 == 0:\n        pares = pares + 1\n    else:\n        impares = impares + 1\nprint(f\"Pares: {pares}\")\nprint(f\"Ímpares: {impares}\")\n","dica":"Dois contadores começando em zero; dentro do loop, um <code>if/else<\/code> decide qual deles aumenta.","tests":[{"i":"1 2 3 4 6","o":"Pares: 3\nÍmpares: 2"},{"i":"7","o":"Pares: 0\nÍmpares: 1"},{"i":"2 4 8 10","o":"Pares: 4\nÍmpares: 0"},{"i":"-1 -2 0","o":"Pares: 2\nÍmpares: 1"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"maior-sem-max","mod":"loops","t":"O maior, sem max()","n":"Médio","h":"<p>Leia uma lista de inteiros e encontre o maior valor e a posição da sua primeira ocorrência, <strong>sem usar<\/strong> <code>max()<\/code>, <code>sorted()<\/code> nem <code>sort()<\/code>.<\/p>\n<p>A ideia: guarde o primeiro item como “maior até agora” e percorra a lista. Sempre que achar um valor maior, atualize.<\/p>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">Maior: 9\nPosição: 2<\/pre>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\nmaior = numeros[0]\npos = 0\nfor i in range(len(numeros)):\n    if numeros[i] > maior:\n        maior = numeros[i]\n        pos = i\nprint(f\"Maior: {maior}\")\nprint(f\"Posição: {pos}\")\n","dica":"Percorra os índices com <code>for i in range(len(numeros)):<\/code>. Use <code>&gt;<\/code> (e não <code>&gt;=<\/code>) para ficar com a primeira ocorrência.","tests":[{"i":"4 7 9 1 9","o":"Maior: 9\nPosição: 2"},{"i":"5","o":"Maior: 5\nPosição: 0"},{"i":"-3 -1 -8","o":"Maior: -1\nPosição: 1"},{"i":"2 2 2","o":"Maior: 2\nPosição: 0"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[["\\bmax\\s*\\(|\\bsorted\\s*\\(|\\.sort\\s*\\(","Não use max(), sorted() nem sort(): o objetivo é praticar o loop."]]},{"id":"vogais","mod":"loops","t":"Contando vogais","n":"Fácil","h":"<p>O <code>for<\/code> também percorre um texto, letra por letra:<\/p>\n<pre class=\"cod\">for letra in \"casa\":\n    print(letra)<\/pre>\n<p>Leia uma frase e conte quantas vogais ela tem. Considere apenas <code>a<\/code>, <code>e<\/code>, <code>i<\/code>, <code>o<\/code> e <code>u<\/code> sem acento, maiúsculas ou minúsculas.<\/p>\n<p><strong>Saída:<\/strong> <code>Vogais: 3<\/code><\/p>","ini":"\n","sol":"frase = input()\ntotal = 0\nfor letra in frase.lower():\n    if letra in \"aeiou\":\n        total = total + 1\nprint(f\"Vogais: {total}\")\n","dica":"Percorra <code>frase.lower()<\/code> e, para cada letra, teste <code>if letra in \"aeiou\":<\/code>.","tests":[{"i":"Hello World","o":"Vogais: 3"},{"i":"AEIOU aeiou","o":"Vogais: 10"},{"i":"rhythm","o":"Vogais: 0"},{"i":"Banana Split","o":"Vogais: 4"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"fibonacci","mod":"loops","t":"Sequência de Fibonacci","n":"Médio","h":"<p>Na sequência de Fibonacci, os dois primeiros termos são 0 e 1, e cada termo seguinte é a soma dos dois anteriores: 0, 1, 1, 2, 3, 5, 8, 13…<\/p>\n<p>Leia <code>n<\/code> (pelo menos 1) e mostre os <code>n<\/code> primeiros termos na mesma linha, separados por espaço.<\/p>","ini":"\n","sol":"n = int(input())\na, b = 0, 1\nfor i in range(n):\n    print(a, end=\" \")\n    a, b = b, a + b\n","dica":"Guarde os dois últimos termos em <code>a<\/code> e <code>b<\/code>. A cada volta, mostre <code>a<\/code> e avance com <code>a, b = b, a + b<\/code>.","tests":[{"i":"10","o":"0 1 1 2 3 5 8 13 21 34"},{"i":"1","o":"0"},{"i":"2","o":"0 1"},{"i":"15","o":"0 1 1 2 3 5 8 13 21 34 55 89 144 233 377"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"primo","mod":"loops","t":"Número primo","n":"Médio","h":"<p>Um número é <strong>primo<\/strong> quando é maior que 1 e só é divisível por 1 e por ele mesmo. 7 é primo; 9 não é, porque 9 = 3 × 3.<\/p>\n<p>Leia um inteiro positivo e mostre <code>7 é primo<\/code> ou <code>9 não é primo<\/code>.<\/p>","ini":"\n","sol":"n = int(input())\ndivisores = 0\nfor d in range(1, n + 1):\n    if n % d == 0:\n        divisores = divisores + 1\nif divisores == 2:\n    print(f\"{n} é primo\")\nelse:\n    print(f\"{n} não é primo\")\n","dica":"Conte os divisores testando <code>n % d == 0<\/code> para cada <code>d<\/code> de 1 até <code>n<\/code>. Um primo tem exatamente 2 divisores (e por isso o 1 não é primo).","tests":[{"i":"7","o":"7 é primo"},{"i":"9","o":"9 não é primo"},{"i":"1","o":"1 não é primo"},{"i":"2","o":"2 é primo"},{"i":"97","o":"97 é primo"},{"i":"100","o":"100 não é primo"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"escada","mod":"loops","t":"Escada de asteriscos","n":"Fácil","h":"<p>Multiplicar um texto por um número repete esse texto: <code>\"ab\" * 3<\/code> é <code>\"ababab\"<\/code>.<\/p>\n<p>Leia <code>n<\/code> e desenhe uma escada com <code>n<\/code> degraus:<\/p>\n<pre class=\"saida\">*\n**\n***<\/pre>","ini":"\n","sol":"n = int(input())\nfor i in range(1, n + 1):\n    print(\"*\" * i)\n","dica":"<code>for i in range(1, n + 1):<\/code> e, dentro, <code>print(\"*\" * i)<\/code>.","tests":[{"i":"3","o":"*\n**\n***"},{"i":"1","o":"*"},{"i":"5","o":"*\n**\n***\n****\n*****"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"fizzbuzz","mod":"loops","t":"FizzBuzz","n":"Médio","h":"<p>O clássico das entrevistas de programação. Leia <code>n<\/code> e mostre os números de 1 até <code>n<\/code>, um por linha, trocando:<\/p>\n<ul><li>os múltiplos de 3 e de 5 por <code>FizzBuzz<\/code><\/li><li>os múltiplos só de 3 por <code>Fizz<\/code><\/li><li>os múltiplos só de 5 por <code>Buzz<\/code><\/li><\/ul>","ini":"\n","sol":"n = int(input())\nfor i in range(1, n + 1):\n    if i % 15 == 0:\n        print(\"FizzBuzz\")\n    elif i % 3 == 0:\n        print(\"Fizz\")\n    elif i % 5 == 0:\n        print(\"Buzz\")\n    else:\n        print(i)\n","dica":"É o exercício “Fizz, Buzz ou FizzBuzz” das condicionais, só que dentro de um <code>for<\/code>.","tests":[{"i":"15","o":"1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"},{"i":"5","o":"1\n2\nFizz\n4\nBuzz"},{"i":"20","o":"1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"soma-digitos","mod":"loops","t":"Soma dos dígitos","n":"Médio","h":"<p>Leia um inteiro não negativo e mostre a soma dos seus dígitos. Para 1234, a soma é 1 + 2 + 3 + 4 = 10.<\/p>\n<p>Truque: <code>n % 10<\/code> dá o último dígito, e <code>n // 10<\/code> remove o último dígito. Repita com <code>while n &gt; 0<\/code>.<\/p>\n<p><strong>Saída:<\/strong> <code>Soma dos dígitos: 10<\/code><\/p>","ini":"\n","sol":"n = int(input())\nsoma = 0\nwhile n > 0:\n    soma = soma + n % 10\n    n = n // 10\nprint(f\"Soma dos dígitos: {soma}\")\n","dica":"A cada volta: some <code>n % 10<\/code> no acumulador e faça <code>n = n // 10<\/code>. Quando <code>n<\/code> chegar a 0, acabaram os dígitos.","tests":[{"i":"1234","o":"Soma dos dígitos: 10"},{"i":"0","o":"Soma dos dígitos: 0"},{"i":"9999","o":"Soma dos dígitos: 36"},{"i":"1005","o":"Soma dos dígitos: 6"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"acima-media","mod":"loops","t":"Acima da média","n":"Médio","h":"<p>Leia uma lista de inteiros, calcule a média e monte uma <strong>nova lista<\/strong> só com os valores maiores que a média, na ordem original. Mostre:<\/p>\n<pre class=\"saida\">Média: 5.00\nAcima da média: [8, 9]<\/pre>","ini":"numeros = [int(x) for x in input().split()]\n","sol":"numeros = [int(x) for x in input().split()]\nmedia = sum(numeros) / len(numeros)\nacima = []\nfor n in numeros:\n    if n > media:\n        acima.append(n)\nprint(f\"Média: {media:.2f}\")\nprint(f\"Acima da média: {acima}\")\n","dica":"Comece com uma lista vazia, <code>acima = []<\/code>, e use <code>append()<\/code> dentro do loop.","tests":[{"i":"1 2 5 8 9","o":"Média: 5.00\nAcima da média: [8, 9]"},{"i":"4 4 4","o":"Média: 4.00\nAcima da média: []"},{"i":"10 0","o":"Média: 5.00\nAcima da média: [10]"},{"i":"3 7 1 9 6 2","o":"Média: 4.67\nAcima da média: [7, 9, 6]"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"potencias","mod":"loops","t":"Potências de 2","n":"Fácil","h":"<p>Leia <code>n<\/code> e mostre as potências de 2, de <code>2^0<\/code> até <code>2^n<\/code>, uma por linha:<\/p>\n<pre class=\"cod\">2^0 = 1\n2^1 = 2\n2^2 = 4\n2^3 = 8<\/pre>","ini":"\n","sol":"n = int(input())\nfor i in range(n + 1):\n    print(f\"2^{i} = {2 ** i}\")\n","dica":"Em Python a potência é <code>**<\/code>: <code>2 ** 3<\/code> é 8. O <code>^<\/code> aqui é só um texto dentro do <code>print<\/code>.","tests":[{"i":"3","o":"2^0 = 1\n2^1 = 2\n2^2 = 4\n2^3 = 8"},{"i":"0","o":"2^0 = 1"},{"i":"10","o":"2^0 = 1\n2^1 = 2\n2^2 = 4\n2^3 = 8\n2^4 = 16\n2^5 = 32\n2^6 = 64\n2^7 = 128\n2^8 = 256\n2^9 = 512\n2^10 = 1024"}],"usar":[["\\b(for|while)\\b","Resolva usando um loop (for ou while)."]],"evitar":[]},{"id":"caixa-eletronico","mod":"desafios","t":"Caixa eletrônico","n":"Médio","h":"<p>Um caixa eletrônico entrega o valor pedido com o <strong>menor número possível<\/strong> de notas e moedas de R$ 100, 50, 20, 10, 5, 2 e 1.<\/p>\n<p>Leia o valor (inteiro, pelo menos 1) e mostre quantas de cada são entregues, da maior para a menor, pulando as que não forem usadas:<\/p>\n<pre class=\"saida\">3 x R$ 100\n1 x R$ 50\n1 x R$ 20\n1 x R$ 10\n1 x R$ 5\n1 x R$ 2\n1 x R$ 1<\/pre>","ini":"\n","sol":"valor = int(input())\nfor nota in [100, 50, 20, 10, 5, 2, 1]:\n    qtd = valor // nota\n    if qtd > 0:\n        print(f\"{qtd} x R$ {nota}\")\n    valor = valor % nota\n","dica":"Guarde as notas numa lista e percorra com <code>for<\/code>. Para cada nota: <code>qtd = valor // nota<\/code> e depois <code>valor = valor % nota<\/code>.","tests":[{"i":"388","o":"3 x R$ 100\n1 x R$ 50\n1 x R$ 20\n1 x R$ 10\n1 x R$ 5\n1 x R$ 2\n1 x R$ 1"},{"i":"100","o":"1 x R$ 100"},{"i":"7","o":"1 x R$ 5\n1 x R$ 2"},{"i":"1999","o":"19 x R$ 100\n1 x R$ 50\n2 x R$ 20\n1 x R$ 5\n2 x R$ 2"}],"usar":[],"evitar":[]},{"id":"adivinhacao","mod":"desafios","t":"Jogo de adivinhação","n":"Médio","h":"<p>Simule um jogo de adivinhação. A primeira linha da entrada tem o número secreto; as seguintes, os palpites do jogador, até ele acertar.<\/p>\n<p>Para cada palpite errado, mostre <code>Mais alto!<\/code> (se o secreto for maior que o palpite) ou <code>Mais baixo!<\/code>. Ao acertar, mostre <code>Acertou em 3 tentativas!<\/code>, ou <code>Acertou em 1 tentativa!<\/code> no singular.<\/p>","ini":"\n","sol":"secreto = int(input())\ntentativas = 0\nwhile True:\n    palpite = int(input())\n    tentativas = tentativas + 1\n    if palpite < secreto:\n        print(\"Mais alto!\")\n    elif palpite > secreto:\n        print(\"Mais baixo!\")\n    else:\n        break\nif tentativas == 1:\n    print(\"Acertou em 1 tentativa!\")\nelse:\n    print(f\"Acertou em {tentativas} tentativas!\")\n","dica":"Um <code>while True:<\/code> com <code>break<\/code> quando acertar funciona bem. Conte as tentativas dentro do loop.","tests":[{"i":"42\n50\n25\n42","o":"Mais baixo!\nMais alto!\nAcertou em 3 tentativas!"},{"i":"7\n7","o":"Acertou em 1 tentativa!"},{"i":"10\n1\n2\n3\n20\n10","o":"Mais alto!\nMais alto!\nMais alto!\nMais baixo!\nAcertou em 5 tentativas!"}],"usar":[],"evitar":[]},{"id":"boletim","mod":"desafios","t":"Boletim da turma","n":"Difícil","h":"<p>Leia a quantidade <code>n<\/code> de alunos e depois <code>n<\/code> linhas, cada uma com o nome e a nota separados por espaço, como <code>Ana 8.5<\/code>. Mostre a média da turma e o aluno com a maior nota (em caso de empate, o primeiro que apareceu):<\/p>\n<pre class=\"saida\">Média da turma: 8.23\nMelhor aluno: Carla (9.2)<\/pre>\n<p>A nota do melhor aluno aparece com uma casa decimal. Os nomes não têm espaços.<\/p>","ini":"\n","sol":"n = int(input())\ntotal = 0\nmelhor = \"\"\nmaior = -1\nfor i in range(n):\n    nome, nota = input().split()\n    nota = float(nota)\n    total = total + nota\n    if nota > maior:\n        maior = nota\n        melhor = nome\nprint(f\"Média da turma: {total / n:.2f}\")\nprint(f\"Melhor aluno: {melhor} ({maior:.1f})\")\n","dica":"<code>partes = input().split()<\/code> separa nome e nota; converta a nota com <code>float(partes[1])<\/code>. Para o melhor, compare com <code>&gt;<\/code> (e não <code>&gt;=<\/code>) para manter o primeiro em caso de empate.","tests":[{"i":"3\nAna 8.5\nBruno 7\nCarla 9.2","o":"Média da turma: 8.23\nMelhor aluno: Carla (9.2)"},{"i":"1\nZé 10","o":"Média da turma: 10.00\nMelhor aluno: Zé (10.0)"},{"i":"4\nLia 6\nMax 9\nNina 9\nOtto 4.6","o":"Média da turma: 7.15\nMelhor aluno: Max (9.0)"}],"usar":[],"evitar":[]},{"id":"carrinho","mod":"desafios","t":"Carrinho de compras","n":"Médio","h":"<p>Leia os itens de um carrinho, um por linha, no formato <code>produto preço quantidade<\/code>, até aparecer a palavra <code>fim<\/code>. Para cada item, mostre o subtotal; no final, mostre o total da compra:<\/p>\n<pre class=\"saida\">arroz: R$ 51.80\nleite: R$ 27.00\nTotal: R$ 78.80<\/pre>\n<p>Os nomes dos produtos não têm espaços, e a quantidade pode ter casas decimais (como <code>0.5<\/code> kg).<\/p>","ini":"\n","sol":"total = 0\nlinha = input()\nwhile linha != \"fim\":\n    produto, preco, qtd = linha.split()\n    sub = float(preco) * float(qtd)\n    print(f\"{produto}: R$ {sub:.2f}\")\n    total = total + sub\n    linha = input()\nprint(f\"Total: R$ {total:.2f}\")\n","dica":"Leia a linha inteira primeiro e compare com <code>\"fim\"<\/code>. Só depois use <code>split()<\/code> para separar produto, preço e quantidade.","tests":[{"i":"arroz 25.90 2\nleite 4.5 6\nfim","o":"arroz: R$ 51.80\nleite: R$ 27.00\nTotal: R$ 78.80"},{"i":"fim","o":"Total: R$ 0.00"},{"i":"café 18.75 1\nfim","o":"café: R$ 18.75\nTotal: R$ 18.75"},{"i":"pão 0.75 10\nqueijo 32.40 0.5\nbanana 6.99 3\nfim","o":"pão: R$ 7.50\nqueijo: R$ 16.20\nbanana: R$ 20.97\nTotal: R$ 44.67"}],"usar":[],"evitar":[]},{"id":"primos-ate-n","mod":"desafios","t":"Primos até N","n":"Difícil","h":"<p>Leia <code>n<\/code> (pelo menos 2) e mostre, na mesma linha e separados por espaço, todos os números primos de 2 até <code>n<\/code>. Na linha seguinte, mostre quantos são:<\/p>\n<pre class=\"saida\">2 3 5 7\nTotal: 4<\/pre>","ini":"\n","sol":"n = int(input())\nprimos = []\nfor x in range(2, n + 1):\n    eh_primo = True\n    for d in range(2, x):\n        if x % d == 0:\n            eh_primo = False\n            break\n    if eh_primo:\n        primos.append(x)\nprint(\" \".join(str(p) for p in primos))\nprint(f\"Total: {len(primos)}\")\n","dica":"Use um loop dentro do outro: o de fora percorre os candidatos e o de dentro procura divisores entre 2 e o candidato menos 1. Guarde os primos numa lista.","tests":[{"i":"10","o":"2 3 5 7\nTotal: 4"},{"i":"2","o":"2\nTotal: 1"},{"i":"30","o":"2 3 5 7 11 13 17 19 23 29\nTotal: 10"},{"i":"100","o":"2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97\nTotal: 25"}],"usar":[],"evitar":[]},{"id":"palindromo","mod":"desafios","t":"Palíndromo","n":"Médio","h":"<p>Um palíndromo é lido igual de trás para frente, como <code>arara<\/code> ou <code>ovo<\/code>.<\/p>\n<p>Leia uma palavra ou frase e diga se é palíndromo, <strong>ignorando os espaços e a diferença entre maiúsculas e minúsculas<\/strong>. Mostre <code>É palíndromo<\/code> ou <code>Não é palíndromo<\/code>.<\/p>\n<p>Ferramentas úteis: <code>texto.lower()<\/code>, <code>texto.replace(\" \", \"\")<\/code> e a fatia <code>[::-1]<\/code>.<\/p>","ini":"\n","sol":"texto = input().lower().replace(\" \", \"\")\nif texto == texto[::-1]:\n    print(\"É palíndromo\")\nelse:\n    print(\"Não é palíndromo\")\n","dica":"Limpe o texto primeiro (minúsculas, sem espaços) e compare com ele mesmo invertido.","tests":[{"i":"Arara","o":"É palíndromo"},{"i":"Python","o":"Não é palíndromo"},{"i":"A cara rajada da jararaca","o":"É palíndromo"},{"i":"Socorram me subi no onibus em Marrocos","o":"É palíndromo"},{"i":"ab","o":"Não é palíndromo"}],"usar":[],"evitar":[]},{"id":"conceitos","mod":"desafios","t":"Conceitos da turma","n":"Médio","h":"<p>Leia as notas de uma turma, todas na mesma linha (podem ter casas decimais), e conte quantos alunos tiraram cada conceito:<\/p>\n<ul><li><code>A<\/code>: 9 ou mais<\/li><li><code>B<\/code>: 7 ou mais<\/li><li><code>C<\/code>: 5 ou mais<\/li><li><code>D<\/code>: abaixo de 5<\/li><\/ul>\n<p><strong>Saída:<\/strong><\/p>\n<pre class=\"saida\">A: 1\nB: 2\nC: 1\nD: 1<\/pre>","ini":"notas = [float(x) for x in input().split()]\n","sol":"notas = [float(x) for x in input().split()]\na = b = c = d = 0\nfor nota in notas:\n    if nota >= 9:\n        a += 1\n    elif nota >= 7:\n        b += 1\n    elif nota >= 5:\n        c += 1\n    else:\n        d += 1\nprint(f\"A: {a}\")\nprint(f\"B: {b}\")\nprint(f\"C: {c}\")\nprint(f\"D: {d}\")\n","dica":"Quatro contadores e um <code>if/elif/else<\/code> dentro do <code>for<\/code>.","tests":[{"i":"9.5 7 8.2 5 3","o":"A: 1\nB: 2\nC: 1\nD: 1"},{"i":"10 10 10","o":"A: 3\nB: 0\nC: 0\nD: 0"},{"i":"4.9 5 6.99 7","o":"A: 0\nB: 1\nC: 2\nD: 1"},{"i":"0","o":"A: 0\nB: 0\nC: 0\nD: 1"}],"usar":[],"evitar":[]},{"id":"mdc","mod":"desafios","t":"MDC de Euclides","n":"Difícil","h":"<p>O máximo divisor comum (MDC) de dois números é o maior inteiro que divide os dois. O algoritmo de Euclides calcula assim:<\/p>\n<ul><li>enquanto <code>b<\/code> for diferente de zero, troque <code>a<\/code> por <code>b<\/code> e <code>b<\/code> pelo resto de <code>a<\/code> dividido por <code>b<\/code><\/li><li>quando <code>b<\/code> chegar a zero, a resposta está em <code>a<\/code><\/li><\/ul>\n<p>Leia dois inteiros positivos e mostre o resultado no formato <code>MDC(12, 18) = 6<\/code>.<\/p>","ini":"\n","sol":"a = int(input())\nb = int(input())\nx, y = a, b\nwhile y != 0:\n    x, y = y, x % y\nprint(f\"MDC({a}, {b}) = {x}\")\n","dica":"Guarde os valores originais para o <code>print<\/code> e trabalhe com cópias. A troca simultânea <code>x, y = y, x % y<\/code> faz o passo inteiro de uma vez.","tests":[{"i":"12\n18","o":"MDC(12, 18) = 6"},{"i":"17\n5","o":"MDC(17, 5) = 1"},{"i":"100\n75","o":"MDC(100, 75) = 25"},{"i":"7\n7","o":"MDC(7, 7) = 7"}],"usar":[["\\bwhile\\b","Use um loop while, como no algoritmo."]],"evitar":[["\\bgcd\\b","Implemente o algoritmo, sem math.gcd."]]},{"id":"collatz","mod":"desafios","t":"Sequência de Collatz","n":"Médio","h":"<p>Comece com um inteiro positivo <code>n<\/code> e repita até chegar a 1:<\/p>\n<ul><li>se <code>n<\/code> for par, divida por 2<\/li><li>se for ímpar, troque por <code>3 × n + 1<\/code><\/li><\/ul>\n<p>Mostre todos os valores na mesma linha, separados por espaço (incluindo o inicial e o 1), e depois quantos passos foram feitos. Use <code>//<\/code> na divisão para o número continuar inteiro.<\/p>\n<pre class=\"saida\">6 3 10 5 16 8 4 2 1\nPassos: 8<\/pre>","ini":"\n","sol":"n = int(input())\npassos = 0\nprint(n, end=\" \")\nwhile n != 1:\n    if n % 2 == 0:\n        n = n // 2\n    else:\n        n = 3 * n + 1\n    passos += 1\n    print(n, end=\" \")\nprint()\nprint(f\"Passos: {passos}\")\n","dica":"Mostre o <code>n<\/code> inicial antes do loop com <code>end=\" \"<\/code>. Depois do loop, um <code>print()<\/code> vazio pula a linha antes dos passos.","tests":[{"i":"6","o":"6 3 10 5 16 8 4 2 1\nPassos: 8"},{"i":"1","o":"1\nPassos: 0"},{"i":"7","o":"7 22 11 34 17 52 26 13 40 20 10 5 16 8 4 2 1\nPassos: 16"},{"i":"27","o":"27 82 41 124 62 31 94 47 142 71 214 107 322 161 484 242 121 364 182 91 274 137 412 206 103 310 155 466 233 700 350 175 526 263 790 395 1186 593 1780 890 445 1336 668 334 167 502 251 754 377 1132 566 283 850 425 1276 638 319 958 479 1438 719 2158 1079 3238 1619 4858 2429 7288 3644 1822 911 2734 1367 4102 2051 6154 3077 9232 4616 2308 1154 577 1732 866 433 1300 650 325 976 488 244 122 61 184 92 46 23 70 35 106 53 160 80 40 20 10 5 16 8 4 2 1\nPassos: 111"}],"usar":[],"evitar":[]},{"id":"piramide","mod":"desafios","t":"Pirâmide","n":"Difícil","h":"<p>Leia <code>n<\/code> e desenhe uma pirâmide centralizada com <code>n<\/code> andares. O andar <code>i<\/code> (de 1 a <code>n<\/code>) tem <code>n - i<\/code> espaços seguidos de <code>2 × i - 1<\/code> asteriscos:<\/p>\n<pre class=\"saida\">  *\n ***\n*****<\/pre>","ini":"\n","sol":"n = int(input())\nfor i in range(1, n + 1):\n    print(\" \" * (n - i) + \"*\" * (2 * i - 1))\n","dica":"Monte cada linha juntando dois textos repetidos: <code>\" \" * (n - i) + \"*\" * (2 * i - 1)<\/code>.","tests":[{"i":"3","o":"  *\n ***\n*****"},{"i":"1","o":"*"},{"i":"5","o":"    *\n   ***\n  *****\n *******\n*********"}],"usar":[],"evitar":[]},{"id":"palavras","mod":"desafios","t":"Análise de frase","n":"Médio","h":"<p>Leia uma frase e mostre quantas palavras ela tem e qual é a maior palavra (a primeira, em caso de empate no tamanho):<\/p>\n<pre class=\"saida\">Palavras: 5\nMaior palavra: programar<\/pre>","ini":"\n","sol":"palavras = input().split()\nmaior = palavras[0]\nfor p in palavras:\n    if len(p) > len(maior):\n        maior = p\nprint(f\"Palavras: {len(palavras)}\")\nprint(f\"Maior palavra: {maior}\")\n","dica":"<code>len(p)<\/code> dá o tamanho de uma palavra. Guarde a maior até agora e troque só quando achar uma estritamente maior.","tests":[{"i":"eu gosto muito de programar","o":"Palavras: 5\nMaior palavra: programar"},{"i":"sol","o":"Palavras: 1\nMaior palavra: sol"},{"i":"o rato roeu a roupa do rei de roma","o":"Palavras: 9\nMaior palavra: roupa"},{"i":"abc abc abcd abcd","o":"Palavras: 4\nMaior palavra: abcd"}],"usar":[],"evitar":[]},{"id":"senha-forte","mod":"desafios","t":"Senha forte","n":"Difícil","h":"<p>Uma senha forte precisa ter:<\/p>\n<ul><li>pelo menos 8 caracteres<\/li><li>pelo menos um número<\/li><li>pelo menos uma letra maiúscula<\/li><li>pelo menos uma letra minúscula<\/li><\/ul>\n<p>Leia uma senha. Se ela cumprir tudo, mostre <code>Senha forte<\/code>. Senão, mostre <code>Senha fraca. Falta:<\/code> e, abaixo, cada regra que falhou, nesta ordem e neste formato:<\/p>\n<pre class=\"cod\">Senha fraca. Falta:\n- pelo menos 8 caracteres\n- pelo menos um número\n- pelo menos uma letra maiúscula\n- pelo menos uma letra minúscula<\/pre>\n<p>Para testar cada caractere, use <code>c.isdigit()<\/code>, <code>c.isupper()<\/code> e <code>c.islower()<\/code>.<\/p>","ini":"\n","sol":"senha = input()\ntem_num = tem_mai = tem_min = False\nfor c in senha:\n    if c.isdigit():\n        tem_num = True\n    if c.isupper():\n        tem_mai = True\n    if c.islower():\n        tem_min = True\nfaltas = []\nif len(senha) < 8:\n    faltas.append(\"pelo menos 8 caracteres\")\nif not tem_num:\n    faltas.append(\"pelo menos um número\")\nif not tem_mai:\n    faltas.append(\"pelo menos uma letra maiúscula\")\nif not tem_min:\n    faltas.append(\"pelo menos uma letra minúscula\")\nif faltas:\n    print(\"Senha fraca. Falta:\")\n    for f in faltas:\n        print(f\"- {f}\")\nelse:\n    print(\"Senha forte\")\n","dica":"Percorra a senha com três variáveis <code>True/False<\/code> (tem número? tem maiúscula? tem minúscula?). Depois monte uma lista com as regras que falharam.","tests":[{"i":"abc","o":"Senha fraca. Falta:\n- pelo menos 8 caracteres\n- pelo menos um número\n- pelo menos uma letra maiúscula"},{"i":"Python2026","o":"Senha forte"},{"i":"SENHA1234","o":"Senha fraca. Falta:\n- pelo menos uma letra minúscula"},{"i":"senhaforte","o":"Senha fraca. Falta:\n- pelo menos um número\n- pelo menos uma letra maiúscula"},{"i":"12345678","o":"Senha fraca. Falta:\n- pelo menos uma letra maiúscula\n- pelo menos uma letra minúscula"}],"usar":[],"evitar":[]}]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D = JSON.parse($('#dados').textContent);
+const EX = D.ex, MODS = D.mods;
+const MOD = Object.fromEntries(MODS.map(m => [m.id, m]));
+const BY = {};
+EX.forEach((e, i) => { e.k = i; BY[e.id] = e; });
+const lvc = n => n === 'Fácil' ? 'f' : n === 'Médio' ? 'm' : 'd';
+const norm = s => { const l = String(s).replace(/\r/g, '').split('\n').map(x => x.replace(/\s+$/, '')); while (l.length && l[l.length - 1] === '') l.pop(); return l.join('\n'); };
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const KEY = 'pratique-python:v1';
+let S = { solved: {}, tried: {}, code: {} };
+try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') S = { solved: v.solved || {}, tried: v.tried || {}, code: v.code || {}, cur: v.cur }; } catch (_) {}
+let tSave = 0;
+const save = () => { clearTimeout(tSave); tSave = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }, 300); };
+
+let cur = null, tok = 0, busy = null;
+
+/* ---------- Python (Skulpt) num Web Worker ---------- */
+const WURL = URL.createObjectURL(new Blob([$('#wsrc').textContent], { type: 'text/javascript' }));
+const fail = (tipo, msg) => ({ out: '', segs: [], erro: { tipo, msg, linha: null } });
+let stTxt = '';
+function stat(k, txt) {
+  const s = $('#st'); s.className = 'st ' + k; $('#sttxt').textContent = txt; s.disabled = k !== 'fail'; s.title = k === 'fail' ? 'Clique para tentar carregar de novo' : '';
+  stTxt = k === 'ok' ? 'Python pronto, rodando no seu navegador.' : k === 'fail' ? 'O Python não carregou. Confira a conexão e toque no indicador do Python, no topo, para tentar de novo.' : 'Carregando o Python no seu navegador…';
+  const p = document.querySelector('#cons .pyl'); if (p) p.textContent = stTxt;
+}
+const PY = {
+  w: null, ok: false, pend: new Map(), seq: 0, ready: null,
+  start() {
+    if (this.w) this.w.terminate();
+    this.ok = false; stat('load', 'Carregando Python…');
+    let ok, ko;
+    this.ready = new Promise((a, b) => { ok = a; ko = b; });
+    this.ready.catch(() => {});
+    try { this.w = new Worker(WURL); }
+    catch (err) { this.w = null; stat('fail', 'Python não carregou'); ko(err); return; }
+    const limite = setTimeout(() => { if (!this.ok) { stat('fail', 'Python não carregou'); ko(new Error('tempo')); } }, 45000);
+    this.w.onmessage = e => {
+      const d = e.data;
+      if (d.t === 'ready') { clearTimeout(limite); this.ok = true; this.ready = Promise.resolve(); stat('ok', 'Python pronto'); ok(); }
+      else if (d.t === 'res') { const p = this.pend.get(d.id); if (p) { this.pend.delete(d.id); clearTimeout(p.tm); p.res(d.r); } }
+    };
+    this.w.onerror = e => { if (!this.ok) { clearTimeout(limite); stat('fail', 'Python não carregou'); ko(new Error(e.message || 'erro')); } };
+  },
+  kill(tipo, msg) {
+    for (const p of this.pend.values()) { clearTimeout(p.tm); p.res(fail(tipo, msg)); }
+    this.pend.clear();
+    this.start();
+  },
+  async exec(code, stdin, echo) {
+    try { await this.ready; } catch (_) { return fail('SemPython', ''); }
+    return new Promise(res => {
+      const id = ++this.seq;
+      const tm = setTimeout(() => this.kill('Timeout', ''), 5000);
+      this.pend.set(id, { res, tm });
+      this.w.postMessage({ t: 'run', id, code, stdin, echo });
+    });
+  }
+};
+$('#st').addEventListener('click', () => { if ($('#st').classList.contains('fail')) PY.start(); });
+
+/* ---------- editor ---------- */
+const host = $('#ed');
+let ed;
+if (window.CodeMirror) {
+  const cm = CodeMirror(host, {
+    mode: 'python', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: false,
+    matchBrackets: true, autoCloseBrackets: true, screenReaderLabel: 'Código Python',
+    extraKeys: {
+      Tab: c => { if (c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection(' '.repeat(4 - c.getCursor().ch % 4), 'end'); },
+      'Shift-Tab': c => c.indentSelection('subtract'),
+      Backspace: c => {
+        if (c.somethingSelected()) return CodeMirror.Pass;
+        const p = c.getCursor(), b = c.getLine(p.line).slice(0, p.ch);
+        if (p.ch && /^ +$/.test(b)) c.replaceRange('', { line: p.line, ch: p.ch - ((p.ch % 4) || 4) }, p);
+        else return CodeMirror.Pass;
+      },
+      'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run(),
+      'Shift-Ctrl-Enter': () => send(), 'Shift-Cmd-Enter': () => send()
+    }
+  });
+  let mk = null;
+  ed = {
+    get: () => cm.getValue(),
+    set: (v, keep) => { cm.setValue(v); if (!keep) cm.clearHistory(); },
+    refresh: () => cm.refresh(),
+    mark: n => { ed.unmark(); if (n && n <= cm.lineCount()) mk = cm.addLineClass(n - 1, 'background', 'errl'); },
+    unmark: () => { if (mk) { cm.removeLineClass(mk, 'background', 'errl'); mk = null; } },
+    on: f => cm.on('change', f)
+  };
+} else {
+  const ta = document.createElement('textarea');
+  ta.className = 'ta'; ta.spellcheck = false; ta.setAttribute('aria-label', 'Código Python');
+  host.appendChild(ta);
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+  });
+  ed = { get: () => ta.value, set: v => { ta.value = v; }, refresh: () => {}, mark: () => {}, unmark: () => {}, on: f => ta.addEventListener('input', f) };
+}
+const edObs = new ResizeObserver(() => ed.refresh());
+edObs.observe(host);
+ed.on(() => {
+  if (!cur) return;
+  const v = ed.get();
+  if (v === cur.ini) delete S.code[cur.id]; else S.code[cur.id] = v;
+  save(); ed.unmark();
+});
+
+/* ---------- abas ---------- */
+const TABS = { in: ['#t-in', '#p-in'], out: ['#t-out', '#p-out'], res: ['#t-res', '#p-res'] };
+function tab(k) { for (const [n, [t, p]] of Object.entries(TABS)) { const on = n === k; $(t).setAttribute('aria-selected', on); $(p).hidden = !on; } }
+for (const k of Object.keys(TABS)) $(TABS[k][0]).addEventListener('click', () => tab(k));
+
+/* ---------- lista de exercícios ---------- */
+const nav = $('#nav'), scrim = $('#scrim');
+$('#mods').innerHTML = MODS.map(m => {
+  const xs = EX.filter(e => e.mod === m.id);
+  return `<section class="mg" data-m="${m.id}"><h3><span>${esc(m.nome)}</span><small></small></h3><ol>${xs.map(e =>
+    `<li><a href="#${e.id}" class="it" data-id="${e.id}"><i class="ck"></i><span class="tt">${esc(e.t)}</span><em class="lv ${lvc(e.n)}">${e.n}</em></a></li>`).join('')}</ol></section>`;
+}).join('');
+function updNav() {
+  let tot = 0;
+  for (const a of document.querySelectorAll('#mods a.it')) {
+    const id = a.dataset.id, c = !!cur && cur.id === id;
+    a.classList.toggle('ok', !!S.solved[id]);
+    a.classList.toggle('try', !S.solved[id] && !!S.tried[id]);
+    a.classList.toggle('cur', c);
+    if (c) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  for (const m of MODS) {
+    const xs = EX.filter(e => e.mod === m.id), n = xs.filter(e => S.solved[e.id]).length;
+    tot += n;
+    document.querySelector(`.mg[data-m="${m.id}"] small`).textContent = `${n}/${xs.length}`;
+  }
+  $('#pbar').style.width = (tot / EX.length * 100) + '%';
+  $('#ptxt').textContent = `${tot} de ${EX.length}`;
+}
+$('#mods').addEventListener('click', e => { const a = e.target.closest('a.it'); if (a) { e.preventDefault(); go(a.dataset.id); } });
+$('#q').addEventListener('input', () => {
+  const q = fold($('#q').value.trim());
+  for (const sec of document.querySelectorAll('.mg')) {
+    const mm = q && fold(MOD[sec.dataset.m].nome).includes(q);
+    let any = false;
+    for (const li of sec.querySelectorAll('li')) { const show = !q || mm || fold(li.textContent).includes(q); li.hidden = !show; any = any || show; }
+    sec.hidden = !any;
+  }
+});
+function openNav() { nav.classList.add('open'); scrim.hidden = false; $('#bmenu').setAttribute('aria-expanded', 'true'); }
+function closeNav() { nav.classList.remove('open'); scrim.hidden = true; $('#bmenu').setAttribute('aria-expanded', 'false'); }
+$('#bmenu').addEventListener('click', () => nav.classList.contains('open') ? closeNav() : openNav());
+scrim.addEventListener('click', closeNav);
+
+/* ---------- enunciado ---------- */
+function probHTML(e) {
+  const m = MOD[e.mod], xs = EX.filter(x => x.mod === e.mod), k = xs.indexOf(e) + 1;
+  const shown = e.tests.slice(0, 2), n = e.tests.length, extra = n - shown.length;
+  const nota = extra > 0
+    ? `Ao enviar, seu código é conferido com ${shown.length === 1 ? 'o exemplo acima' : `os ${shown.length} exemplos acima`} e mais ${extra} ${extra > 1 ? 'entradas diferentes' : 'entrada diferente'}.`
+    : `Ao enviar, seu código é conferido com ${n === 1 ? 'o exemplo acima' : 'os exemplos acima'}.`;
+  return `<div class="crumb"><span>${esc(m.nome)} · ${k} de ${xs.length}</span><em class="lv ${lvc(e.n)}">${e.n}</em>${S.solved[e.id] ? '<span class="okc">Resolvido</span>' : ''}</div>
+<h1>${esc(e.t)}</h1>
+<div class="txt">${e.h}</div>
+<h2>${shown.length > 1 ? 'Exemplos' : 'Exemplo'}</h2>
+${shown.map(t => `<div class="exm">${t.i ? `<div><b>Entrada</b><pre>${esc(t.i)}</pre></div>` : ''}<div><b>Saída esperada</b><pre>${esc(t.o)}</pre></div></div>`).join('')}
+<p class="note">${nota}</p>
+${e.dica ? `<details><summary>Dica</summary><p>${e.dica}</p></details>` : ''}
+<details><summary>Lembrete: ${esc(m.nome.toLowerCase())}</summary><div class="txt">${m.lem}</div></details>
+<details><summary>Ver uma solução</summary><p class="note">Tente bastante antes de abrir. Há várias soluções certas; esta é só uma delas.</p><pre class="cod">${esc(e.sol)}</pre></details>
+<div class="pn"><button class="ghost" id="bprev"${e.k ? '' : ' disabled'}>← Anterior</button><button class="ghost" id="bnext"${e.k < EX.length - 1 ? '' : ' disabled'}>Próximo →</button></div>`;
+}
+$('#prob').addEventListener('click', ev => {
+  if (ev.target.closest('#bprev')) go(EX[cur.k - 1].id);
+  else if (ev.target.closest('#bnext')) go(EX[cur.k + 1].id);
+});
+
+function open(id) {
+  const e = BY[id] || EX[0];
+  if (busy) PY.kill('Parado', '');
+  cur = e; tok++;
+  const pr = $('#prob');
+  pr.innerHTML = probHTML(e); pr.scrollTop = 0;
+  ed.set(S.code[e.id] ?? e.ini); ed.unmark();
+  const temIn = !!e.tests[0].i;
+  $('#stdin').value = e.tests[0].i;
+  $('#innote').textContent = temIn
+    ? 'Cada linha é a resposta de um input(). O Executar usa esta entrada (já vem com o primeiro exemplo); o Enviar usa os testes do exercício.'
+    : 'Este exercício não lê nada com input(), então pode deixar esta aba vazia.';
+  $('#cons').innerHTML = '<span class="mut">Clique em Executar para rodar seu código e ver o que ele mostra.</span><p class="mut pyl"></p>';
+  $('#cons .pyl').textContent = stTxt;
+  $('#res').innerHTML = '<span class="mut">Clique em Enviar para conferir seu código com todos os testes deste exercício.</span>';
+  tab(temIn ? 'in' : 'out');
+  S.cur = e.id; save(); updNav();
+  const a = document.querySelector('#mods a.cur');
+  if (a && getComputedStyle(nav).position !== 'fixed') {
+    const y = a.offsetTop;
+    if (y < nav.scrollTop + 40 || y > nav.scrollTop + nav.clientHeight - 60) nav.scrollTop = y - nav.clientHeight / 3;
+  }
+  closeNav();
+}
+function go(id) {
+  if (!BY[id]) return;
+  open(id);
+  try { if (location.hash !== '#' + id) location.hash = id; } catch (_) {}
+  if (window.innerWidth <= 820) $('#prob').scrollIntoView({ block: 'start' });
+}
+window.addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)); if (BY[id] && (!cur || cur.id !== id)) open(id); });
+
+/* ---------- erros explicados ---------- */
+let codErr = '';
+function sintaxe(cod, n, m) {
+  if (/EOF in multi-line/.test(m)) return 'Algum parêntese, colchete ou chave foi aberto e não foi fechado.';
+  const L = String(cod).replace(/\r/g, '').split('\n');
+  const aspa = s => { let q = null; for (let i = 0; i < s.length; i++) { const c = s[i]; if (q) { if (c === '\\') i++; else if (c === q) q = null; } else if (c === '#') return null; else if (c === '"' || c === "'") q = c; } return q; };
+  const semCom = s => s.replace(/(["'])(?:\\.|(?!\1).)*\1/g, '""').replace(/#.*$/, '');
+  const at = L[n - 1] || '', ant = n > 1 ? semCom(L[n - 2] || '') : '';
+  if (aspa(at)) return 'Nesta linha há uma aspa que foi aberta e não foi fechada.';
+  const a = semCom(at), rec = s => s.match(/^ */)[0].length;
+  if (/^\s*(if|elif|while)\b/.test(a) && /[^=!<>]=(?!=)/.test(a)) return 'Para comparar, use == (dois sinais de igual). Um = sozinho guarda um valor numa variável.';
+  if (/^\s*(if|elif|else|for|while|def)\b/.test(a) && !/:\s*$/.test(a)) return 'Faltaram os dois-pontos (:) no fim desta linha.';
+  if (/:\s*$/.test(ant) && a.trim() && rec(a) <= rec(ant)) return 'A linha depois de um if, elif, else, for ou while (que termina com dois-pontos) precisa de recuo: 4 espaços a mais que a linha de cima.';
+  if (n > 1 && a.trim() && ant.trim() && rec(a) > rec(ant) && !/:\s*$/.test(ant)) return 'Esta linha tem um recuo (espaços no começo) que não deveria ter.';
+  if ((a.match(/[([{]/g) || []).length !== (a.match(/[)\]}]/g) || []).length) return 'Os parênteses, colchetes ou chaves desta linha não estão em pares.';
+  return null;
+}
+function dicaErro(er) {
+  const t = er.tipo, m = er.msg || '';
+  if (t === 'Timeout') return 'O programa passou de 5 segundos e foi interrompido. Provavelmente há um loop infinito: confira se a condição do while muda em algum momento.';
+  if (t === 'Parado') return 'A execução foi interrompida.';
+  if (t === 'SemPython') return 'O Python não carregou neste navegador. Confira a conexão e clique no indicador do Python, no topo, para tentar de novo.';
+  if (t === 'Limite') return 'O programa mostrou texto demais. Talvez um print esteja dentro de um loop que não termina.';
+  if (t === 'EOFError') return 'O programa chamou input() mais vezes do que há linhas na entrada. Confira quantos valores o exercício manda ler e se o input() não está dentro de um loop sem fim.';
+  if (t === 'IndentationError' || t === 'TabError') return 'Problema de recuo. As linhas dentro de if, elif, else, for e while precisam do mesmo recuo (4 espaços), e as linhas de fora não podem ter recuo nenhum.';
+  if (t === 'SyntaxError') {
+    const s = er.linha ? sintaxe(codErr, er.linha, m) : null;
+    if (s) return s;
+    if (/expected ':'/.test(m)) return 'Faltaram os dois-pontos (:) no fim da linha do if, elif, else, for ou while.';
+    if (/Maybe you meant '=='/.test(m)) return 'Para comparar, use == (dois sinais de igual). Um = sozinho guarda um valor numa variável.';
+    if (/unterminated string|EOL/.test(m)) return 'Alguma aspa foi aberta e não foi fechada.';
+    if (/never closed|unmatched|does not match/.test(m)) return 'Algum parêntese, colchete ou chave ficou sem par.';
+    if (/Perhaps you forgot a comma/.test(m)) return 'Parece que faltou uma vírgula entre dois valores, por exemplo dentro do print().';
+    return 'O Python não entendeu essa linha. Confira os dois-pontos no fim do if, for ou while, o recuo de 4 espaços, os parênteses, as aspas e se usou == para comparar.';
+  }
+  if (t === 'NameError') {
+    const n = (m.match(/name '(.+?)'/) || [])[1];
+    return `O nome ${n ? '“' + n + '” ' : ''}não existe. Pode ser uma variável que ainda não foi criada, um nome escrito diferente (maiúsculas contam) ou um texto que ficou sem aspas.`;
+  }
+  if (t === 'TypeError') {
+    if (/concatenate|'str' and 'int'|'int' and 'str'|'str' and 'float'|'float' and 'str'/.test(m)) return 'Você misturou texto e número numa conta. Lembre: input() devolve texto, então converta com int() ou float(). Para montar frases com números, use uma f-string.';
+    if (/not supported between instances of/.test(m)) return 'Você comparou texto com número. Converta o valor lido com int() ou float() antes de comparar.';
+    if (/can't multiply sequence/.test(m)) return 'Você multiplicou um texto por um valor que não é inteiro. Converta com int() ou float() antes da conta.';
+    if (/not callable/.test(m)) return 'Há parênteses depois de algo que não é uma função. Talvez uma variável tenha o mesmo nome de uma função, como sum, max, list ou input.';
+    if (/not subscriptable/.test(m)) return 'Você usou colchetes [ ] num valor que não é lista nem texto.';
+  }
+  if (t === 'ValueError') {
+    if (/invalid literal for int/.test(m)) return 'int() não conseguiu transformar esse texto em número inteiro. Se o valor tem casas decimais, use float(). Se a linha tem vários números, use split().';
+    if (/could not convert string to float/.test(m)) return 'float() não conseguiu converter esse texto. Em Python o decimal usa ponto (3.5), não vírgula.';
+    if (/not in list/.test(m)) return 'O valor não está na lista. Verifique com if valor in lista: antes de usar remove() ou index().';
+    if (/too many values to unpack|not enough values to unpack/.test(m)) return 'A quantidade de variáveis à esquerda do = não bate com a quantidade de valores.';
+  }
+  if (t === 'ZeroDivisionError') return 'Divisão por zero. Verifique com um if antes de dividir.';
+  if (t === 'IndexError') return 'Você acessou uma posição que não existe. Os índices começam em 0, e o último é len(lista) - 1.';
+  if (t === 'AttributeError') return 'Esse valor não tem esse método. Confira o tipo da variável e a grafia do método.';
+  return '';
+}
+function errHTML(er) {
+  const esp = ['Timeout', 'Parado', 'SemPython', 'Limite'].includes(er.tipo);
+  const tit = er.tipo === 'Timeout' ? 'Tempo esgotado' : er.tipo === 'Parado' ? 'Execução interrompida' : er.tipo === 'SemPython' ? 'Python indisponível' : er.linha ? `Erro na linha ${er.linha}` : 'Erro';
+  const d = dicaErro(er);
+  return `<div class="err"><b>${tit}</b>${esp ? '' : `<pre>${esc(er.msg)}</pre>`}${d ? `<p>${esc(d)}</p>` : ''}</div>`;
+}
+
+/* ---------- executar ---------- */
+function setBusy(b) {
+  busy = b;
+  const r = $('#brun');
+  r.textContent = b ? 'Parar' : 'Executar';
+  r.classList.toggle('stop', !!b);
+  $('#bsend').disabled = !!b; $('#breset').disabled = !!b;
+}
+async function run() {
+  if (busy) { PY.kill('Parado', ''); return; }
+  const my = tok, code = ed.get();
+  codErr = code;
+  setBusy('run'); tab('out');
+  $('#cons').innerHTML = `<span class="mut">${PY.ok ? 'Executando…' : 'Esperando o Python carregar…'}</span>`;
+  const r = await PY.exec(code, $('#stdin').value, true);
+  setBusy(null);
+  if (my !== tok) return;
+  const out = r.segs.map(([t, s]) => t === 'i' ? `<span class="in">${esc(s)}</span>` : esc(s)).join('');
+  $('#cons').innerHTML = (out ? `<pre class="con">${out}</pre>` : r.erro ? '' : '<span class="mut">O programa terminou sem mostrar nada. Faltou um print()?</span>') + (r.erro ? errHTML(r.erro) : '');
+  if (r.erro && r.erro.linha) ed.mark(r.erro.linha);
+}
+
+/* ---------- enviar ---------- */
+function difNota(exp, got) {
+  if (!got) return 'Seu programa não mostrou nada. Faltou um print()?';
+  if (exp.toLowerCase() === got.toLowerCase()) return 'A diferença está só em letras maiúsculas e minúsculas.';
+  if (exp.replace(/\s+/g, '') === got.replace(/\s+/g, '')) return 'A diferença está só nos espaços ou nas quebras de linha.';
+  const a = exp.split('\n'), b = got.split('\n');
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (a[i] !== b[i]) {
+      if (b[i] === undefined) return `Faltou a linha ${i + 1}: era esperado “${a[i]}”.`;
+      if (a[i] === undefined) return `Sobrou a linha ${i + 1}: “${b[i]}” não era esperada.`;
+      return `Primeira diferença na linha ${i + 1}: era esperado “${a[i]}”, mas veio “${b[i]}”.`;
+    }
+  }
+  return '';
+}
+function marca(exp, got) {
+  const a = exp.split('\n'), b = got.split('\n');
+  const k = b.findIndex((x, i) => x !== a[i]);
+  return b.map((x, i) => i === k ? `<mark>${esc(x) || ' '}</mark>` : esc(x)).join('\n');
+}
+function proximo(e) { for (let i = 1; i <= EX.length; i++) { const x = EX[(e.k + i) % EX.length]; if (!S.solved[x.id]) return x; } return null; }
+function resHTML(e, rows, fim) {
+  const n = rows.length;
+  let top = '';
+  if (!fim) top = '<p class="mut" style="margin:0 0 10px">Rodando os testes…</p>';
+  else if (fim.win) {
+    const nx = proximo(e);
+    top = `<div class="ban win"><div><b>Resolvido!</b> ${n === 1 ? 'O teste passou.' : `Os ${n} testes passaram.`}</div>${nx ? `<button class="pri" data-go="${nx.id}">Próximo: ${esc(nx.t)}</button>` : '<span>Você resolveu todos os exercícios. Parabéns!</span>'}</div>`;
+  } else if (fim.passed === n) top = `<div class="ban warn"><b>Os testes passaram, mas falta um detalhe:</b><ul>${fim.falta.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  else {
+    const p = fim.passed;
+    const txt = p === 0 ? (n === 1 ? 'O teste não passou.' : `Nenhum dos ${n} testes passou.`) : `${p} de ${n} testes ${p === 1 ? 'passou' : 'passaram'}.`;
+    top = `<div class="ban lose"><div><b>Ainda não.</b> ${txt} Abra o teste em vermelho para comparar as saídas.</div></div>`;
+  }
+  const bad1 = rows.findIndex(x => x.st === 'bad');
+  const cells = `<div class="cells" aria-hidden="true">${rows.map(x => `<i class="${x.st}"></i>`).join('')}</div>`;
+  const lis = rows.map((x, i) => {
+    const t = e.tests[i];
+    const lab = { wait: 'na fila', run: 'rodando…', skip: 'não executado', ok: 'passou' }[x.st]
+      || (x.r.erro ? (x.r.erro.tipo === 'Timeout' ? 'tempo esgotado' : x.r.erro.tipo === 'Parado' ? 'interrompido' : 'erro') : 'saída diferente');
+    const nome = `Teste ${i + 1}${i < 2 ? ' · exemplo' : ''}`;
+    if (x.st !== 'ok' && x.st !== 'bad') return `<div class="row ${x.st}"><div class="rs"><i class="ck"></i><span>${nome}</span><em>${lab}</em></div></div>`;
+    const got = x.out ? marca(t.o, x.out) : '<span class="mut">(nada)</span>';
+    const corpo = `<div class="cmp">${t.i ? `<div><b>Entrada</b><pre>${esc(t.i)}</pre></div>` : ''}<div><b>Saída esperada</b><pre>${esc(t.o)}</pre></div><div><b>Sua saída</b><pre>${got}</pre></div></div>`
+      + (x.r.erro ? errHTML(x.r.erro) : x.st === 'bad' ? `<p class="dif">${esc(difNota(t.o, x.out))}</p>` : '');
+    return `<details class="row ${x.st}"${i === bad1 ? ' open' : ''}><summary class="rs"><i class="ck"></i><span>${nome}</span><em>${lab}</em></summary>${corpo}</details>`;
+  }).join('');
+  return top + cells + lis;
+}
+async function send() {
+  if (busy) return;
+  const e = cur, my = tok, code = ed.get();
+  codErr = code;
+  setBusy('send'); tab('res');
+  const rows = e.tests.map(() => ({ st: 'wait' }));
+  const draw = () => { if (my === tok) $('#res').innerHTML = resHTML(e, rows, null); };
+  let parar = false;
+  for (let i = 0; i < e.tests.length; i++) {
+    if (parar) { rows[i] = { st: 'skip' }; continue; }
+    rows[i] = { st: 'run' }; draw();
+    const r = await PY.exec(code, e.tests[i].i, false);
+    if (my !== tok) { setBusy(null); return; }
+    const out = norm(r.out || '');
+    const ok = !r.erro && out === e.tests[i].o;
+    rows[i] = { st: ok ? 'ok' : 'bad', r, out };
+    if (r.erro && /^(Timeout|Parado|SemPython|SyntaxError|IndentationError|TabError)$/.test(r.erro.tipo)) parar = true;
+  }
+  setBusy(null);
+  const passed = rows.filter(x => x.st === 'ok').length, falta = [];
+  if (passed === rows.length) {
+    const limpo = code.replace(/#.*$/gm, '');
+    for (const [re, msg] of e.usar) if (!new RegExp(re).test(limpo)) falta.push(msg);
+    for (const [re, msg] of e.evitar) if (new RegExp(re).test(limpo)) falta.push(msg);
+  }
+  const win = passed === rows.length && !falta.length;
+  if (win) {
+    S.solved[e.id] = true;
+    const c = $('#prob .crumb');
+    if (c && !c.querySelector('.okc')) c.insertAdjacentHTML('beforeend', '<span class="okc">Resolvido</span>');
+  } else S.tried[e.id] = true;
+  save(); updNav();
+  $('#res').innerHTML = resHTML(e, rows, { win, passed, falta });
+  const b = rows.find(x => x.st === 'bad' && x.r.erro && x.r.erro.linha);
+  if (b) ed.mark(b.r.erro.linha);
+}
+$('#res').addEventListener('click', ev => { const b = ev.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+
+/* ---------- botões e atalhos ---------- */
+$('#brun').addEventListener('click', run);
+$('#bsend').addEventListener('click', send);
+let tToast = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => { t.hidden = true; }, 2800); }
+$('#breset').addEventListener('click', () => { ed.set(cur.ini, true); toast('Código inicial restaurado. Ctrl+Z desfaz.'); });
+let zArm = 0;
+$('#bzero').addEventListener('click', () => {
+  const b = $('#bzero');
+  if (!zArm) {
+    b.textContent = 'Clique de novo para apagar tudo'; b.classList.add('dang');
+    zArm = setTimeout(() => { zArm = 0; b.textContent = 'Recomeçar do zero'; b.classList.remove('dang'); }, 4000);
+    return;
+  }
+  clearTimeout(zArm); zArm = 0; b.textContent = 'Recomeçar do zero'; b.classList.remove('dang');
+  S = { solved: {}, tried: {}, code: {} };
+  save(); open(cur.id); toast('Progresso e códigos apagados.');
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') closeNav();
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter' && !ev.target.closest('.CodeMirror')) { ev.preventDefault(); ev.shiftKey ? send() : run(); }
+});
+
+/* ---------- início ---------- */
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ cur: cur && cur.id, code: ed.get() }));
+function start(d) {
+  d = d || {};
+  const h = decodeURIComponent(location.hash.slice(1));
+  const id = BY[h] ? h : BY[d.cur] ? d.cur : BY[S.cur] ? S.cur : (EX.find(e => !S.solved[e.id]) || EX[0]).id;
+  open(id);
+  if (d.code && d.cur === id) ed.set(d.code);
+  PY.start();
+}
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
